@@ -23,8 +23,8 @@
 | 移动端适配 | 测试通过：1920 / 1440 / 1280 / 1024 / 768 / 430 / 390 / 375 / 320 px，7 个代表页面均无横向溢出；文章内宽表格改为容器内横向滚动；移动端触控目标 ≥ 24 px（Lighthouse target-size 通过）。 |
 | 技术SEO | 通过（本地构建）：85 个 HTML、Sitemap 83 条（真实 lastmod，不含 /search/ 与 404）、canonical、robots.txt、OG、JSON-LD（WebSite + SearchAction / Blog / BlogPosting / Article / Person / BreadcrumbList / ItemList / FAQPage），无 Review / AggregateRating。`validate-seo`：错误 0、提示 3（联系、纠错、隐私三页正文较短）。链接检查：站内链接 11,670 个，失效 0、失效锚点 0、孤立页 0。`astro check`：0 错误 0 警告。 |
 | Lighthouse | 已实测（本地预览服务器，Lighthouse 13.7.0，2026-12-08；非生产环境，数值会随网络与 CDN 变化）。见第 2 节。 |
-| Bing验证 | **未完成**。站点尚未部署，且需要站长本人的 Bing Webmaster Tools 账号。已预留：设置环境变量 `BING_SITE_VERIFICATION` 后自动输出 `msvalidate.01` 标签（未设置时不输出占位）。 |
-| IndexNow | **未提交**。已生成密钥文件 `public/e2e1a584f30b1505004b6895b878032e.txt` 与提交脚本 `scripts/submit-indexnow.mjs`；仅执行了演练（dry run：83 个 URL 待首次提交，未发送任何请求）。须在部署且密钥文件可访问后运行 `npm run indexnow -- --submit`。 |
+| Bing验证 | **未完成**。站点已于 2026-12-09 部署到 Cloudflare Pages，但验证需要站长本人的 Bing Webmaster Tools 账号。已预留：设置环境变量 `BING_SITE_VERIFICATION` 后自动输出 `msvalidate.01` 标签（未设置时不输出占位）。 |
+| IndexNow | **已提交（2026-12-09）**。线上密钥文件 https://jcjiasuqi.blog/e2e1a584f30b1505004b6895b878032e.txt 核对通过；83 个 URL 一个批次提交至 api.indexnow.org，返回 **HTTP 202**（已接收）。记录：`docs/indexnow-log.json`，已提交状态：`data-source/indexnow-state.json`（之后只提交新增或 lastmod 变化的 URL）。202 仅表示通知已被接收，**不代表 Bing 已收录**。 |
 | 未完成项目 | 见第 3 节。 |
 
 ## 2. Lighthouse 实测分数
@@ -47,9 +47,8 @@
 
 | 项目 | 状态 | 阻碍 / 需要的资料 |
 |---|---|---|
-| 生产部署 | 未执行 | 需要站长的 Cloudflare 账号与域名 DNS 权限；步骤见 `docs/deployment-guide.md`。 |
-| Bing 站长验证、Sitemap 提交、索引状态检查 | 未执行 | 依赖部署 + 站长 Bing Webmaster Tools 账号。 |
-| IndexNow 正式提交 | 未执行 | 依赖部署后密钥文件可在线访问。 |
+| 生产部署 | 已完成（2026-12-09） | 线上检查：首页、sitemap.xml（83 条）、robots.txt、IndexNow 密钥文件均返回 200。待办：`www.jcjiasuqi.blog` 目前直接返回 200，应在 Cloudflare 设置 301 跳转到裸域。 |
+| Bing 站长验证、Sitemap 提交、索引状态检查 | 未执行 | 需要站长本人的 Bing Webmaster Tools 账号。 |
 | 14 个品牌的测速图 | 缺资料 | 资料库中浪网等品牌标注“待补充 / 待观察实测中”或仅有品牌方文字测速；本站未为其生成任何测速模块或推测数据。 |
 | AARI 综合分 | 按规则不计算 | 稳定性与速度两个维度（合计 50%）缺少 ≥7 天多时段、含直连基准的同条件测速。 |
 | 下载 / 上传 / 抖动 / 丢包数据 | 缺资料 | 现有 5 张图只有节点延迟。 |
