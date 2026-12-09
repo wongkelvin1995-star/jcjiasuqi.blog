@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 test('主导航全部可访问（HTTP 200）', async ({ page, request }) => {
   await page.goto('/');

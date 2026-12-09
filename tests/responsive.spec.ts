@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 const WIDTHS = [1920, 1440, 1280, 1024, 768, 430, 390, 375, 320];
 const PAGES = ['/', '/brands/lingdongyun/', '/articles/what-is-airport-accelerator/', '/pricing/', '/speedtest/lingdongyun-evening-peak-2026-11-29/', '/faq/', '/tools/'];

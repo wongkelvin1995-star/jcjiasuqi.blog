@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * 品牌 MD 资料接入程序
  * 读取 data-source/ 下的原始品牌 Markdown（原文件保留不改），

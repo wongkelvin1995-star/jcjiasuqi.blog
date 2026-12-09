@@ -1,4 +1,4 @@
-﻿# 测速资料审核报告（speedtest-audit）
+# 测速资料审核报告（speedtest-audit）
 
 > 审核日期：2026-12-08｜审核范围：用户提供的 5 张测速整理图 + 资料库中的文字测速记录
 > 数据文件：`src/data/speedtests.json`｜导入与核对脚本：`scripts/import-speedtests.mjs`
