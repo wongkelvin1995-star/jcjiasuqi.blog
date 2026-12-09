@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="站内搜索｜机场加速器" description="搜索机场加速器站内的品牌资料、套餐价格、测速研究、百科知识与原创文章。" path="/search/" crumbs={[{ label: '站内搜索' }]} noindex>
+  <section class="panel">
+    <div class="panel-b">
+      <h1>站内搜索</h1>
+      <form class="searchform" id="sform" role="search" style="margin-bottom:12px">
+        <label class="sr-only" for="sq">搜索关键词</label>
+        <input id="sq" name="q" type="search" placeholder="输入品牌、套餐、术语…" style="width:100%;max-width:520px" />
+        <button type="submit">搜索</button>
+      </form>
+      <p id="sstatus" aria-live="polite" class="muted">输入关键词后显示结果。</p>
+      <ol id="sresults" class="pf-results"></ol>
+      <noscript><p>站内搜索需要启用 JavaScript。您也可以浏览<a href="/brands/">品牌目录</a>、<a href="/articles/">文章目录</a>与<a href="/knowledge/">技术百科</a>。</p></noscript>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const input = document.getElementById('sq') as HTMLInputElement;
+  const status = document.getElementById('sstatus')!;
+  const list = document.getElementById('sresults')!;
+  let pf: any = null;
+  async function load() {
+    if (pf) return pf;
+    const url = '/pagefind/pagefind.js';
+    pf = await import(/* @vite-ignore */ url);
+    await pf.options?.({ excerptLength: 40 });
+    return pf;
+  }
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  async function run(q: string) {
+    list.innerHTML = '';
+    if (!q.trim()) { status.textContent = '输入关键词后显示结果。'; return; }
+    status.textContent = '搜索中…';
+    try {
+      const p = await load();
+      const r = await p.search(q);
+      const items = await Promise.all(r.results.slice(0, 20).map((x: any) => x.data()));
+      status.textContent = `“${q}” 共找到 ${r.results.length} 个结果${r.results.length > 20 ? '（显示前 20 个）' : ''}。`;
+      list.innerHTML = items.map((d: any) => `<li><a href="${esc(d.url)}"><strong>${esc(d.meta?.title ?? d.url)}</strong></a><br><span style="font-size:14px">${d.excerpt}</span></li>`).join('');
+    } catch {
+      status.textContent = '搜索索引尚未生成（开发模式下需先运行 npm run build）。';
+    }
+  }
+  const q = new URLSearchParams(location.search).get('q') ?? '';
+  input.value = q;
+  run(q);
+  document.getElementById('sform')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    history.replaceState(null, '', `?q=${encodeURIComponent(input.value)}`);
+    run(input.value);
+  });
+</script>

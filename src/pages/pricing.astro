@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import PricingExplorer from '../components/PricingExplorer.astro';
+import Calculators from '../components/Calculators.astro';
+import { brands, BRAND_SOURCE } from '../lib/data';
+const n = brands.reduce((a, b) => a + b.plans.length, 0);
+---
+<BaseLayout title="机场加速器价格｜机场套餐价格总表、月付年付与流量对比" description={`机场加速器价格与套餐总表：收录 ${brands.length} 个品牌共 ${n} 个套餐的月付、季付、半年付、年付与流量包价格，支持预算、流量、周期筛选，附年付折月与每 GB 成本说明。`} path="/pricing/" crumbs={[{ label: '价格对比' }]}>
+  <div class="hero">
+    <h1>机场加速器价格与套餐总表</h1>
+    <CopyText k="pricingIntro" fallback="完整列出资料库中的机场加速器套餐价格。" />
+    <p class="notice" style="margin:0">价格为资料库（{BRAND_SOURCE.updated}）原值，未计优惠码，实付以品牌结算页为准。</p>
+  </div>
+  <Panel title={`全部 ${n} 个套餐`}><PricingExplorer idPrefix="pricing" /></Panel>
+  <Panel title="价格计算工具"><Calculators only={['annual', 'pergb', 'longterm']} /></Panel>
+  <Panel title="延伸阅读">
+    <ul class="list-plain">
+      <li><a href="/articles/price-overview/">机场加速器一般多少钱？不同套餐价格研究</a></li>
+      <li><a href="/articles/monthly-vs-annual/">机场加速器月付与年付有什么区别？</a></li>
+      <li><a href="/articles/value-for-money-choice/">高性价比机场加速器应该如何选择？</a></li>
+      <li><a href="/budget/">便宜机场加速器研究</a> · <a href="/traffic/">大流量机场加速器研究</a></li>
+    </ul>
+  </Panel>
+</BaseLayout>

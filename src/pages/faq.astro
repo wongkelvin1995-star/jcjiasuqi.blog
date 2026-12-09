@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import FaqList from '../components/FaqList.astro';
+import { FAQ } from '../lib/copy';
+import { abs } from '../lib/site';
+const jsonld = FAQ.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', url: abs('/faq/'), inLanguage: 'zh-CN',
+  mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : [];
+---
+<BaseLayout title="机场加速器常见问题｜加速器、机场推荐与套餐 FAQ" description={`机场加速器常见问题 ${FAQ.length} 条：什么是机场加速器、加速器与VPN区别、机场推荐看哪些指标、套餐价格与流量、测速指标、客户端兼容与退款等问题的简明解答。`} path="/faq/" crumbs={[{ label: '常见问题' }]} jsonld={jsonld}>
+  <div class="hero">
+    <h1>机场加速器常见问题（FAQ）</h1>
+    <CopyText k="faqIntro" fallback="围绕机场加速器、加速器与机场推荐整理的常见问题。" />
+  </div>
+  <Panel title={`全部 ${FAQ.length} 个问题`}><FaqList /></Panel>
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+interface Props { title: string; h1: string; description: string; path: string; crumb: string; jsonld?: Record<string, unknown>[]; noindex?: boolean; updated?: string }
+const { title, h1, description, path, crumb, jsonld = [], noindex = false, updated = '2026-12-08' } = Astro.props;
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ label: crumb }]} jsonld={jsonld} noindex={noindex}>
+  <article class="panel">
+    <div class="panel-b prose">
+      <h1>{h1}</h1>
+      <p class="article-meta"><span>编辑：<a href="/author/anan/">啊南</a></span><span>最后更新：<time datetime={updated}>{updated}</time></span></p>
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

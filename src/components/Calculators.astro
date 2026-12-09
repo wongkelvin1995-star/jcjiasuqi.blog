@@ -1,0 +1,173 @@
+---
+import { brands } from '../lib/data';
+interface Props { only?: string[] }
+const { only } = Astro.props;
+const show = (k: string) => !only || only.includes(k);
+const planData = brands.map((b) => ({
+  slug: b.slug,
+  name: b.name,
+  plans: b.plans.filter((p) => p.group === 'periodic').map((p) => ({ name: p.name, gb: p.trafficGB, prices: p.prices })),
+}));
+const CHECKLIST = [
+  '已在品牌说明中确认月付、季付、年付等实际可购买的计费周期与价格',
+  '已确认套餐流量数值、重置周期（自然月 / 购买日 / 每 30 天）以及未用完流量是否结转',
+  '已确认节点倍率，知道高倍率节点会按倍数消耗流量',
+  '已确认设备数量限制（不限设备或限 N 台）与所用系统（Windows / macOS / iOS / Android / 路由器）',
+  '已确认是否支持第三方客户端，以及订阅链接的获取方式',
+  '已阅读退款条款：是否支持退款、条件与期限（部分品牌明确不支持退款）',
+  '已确认付款方式与客服渠道（工单 / 在线客服 / Telegram）',
+  '已确认注册入口与官网的区别，不通过网盘、二手渠道购买客户端或订阅',
+  '已查看测速资料的日期、时段与测试条件，理解单张截图不能代表长期稳定',
+  '计划先用最短周期或最小套餐，在自己常用时段验证后再考虑长周期',
+  '已了解并遵守所在地适用的法律法规及相关服务平台的服务条款',
+];
+---
+{show('annual') && (
+  <div class="tool" id="calc-annual">
+    <h3>年付折月计算器</h3>
+    <p style="font-size:14px">年付折月价 = 年付总价 ÷ 12。它只是成本折算，并不等于可单独购买的月付套餐。</p>
+    <form class="form-row" data-calc="annual" onsubmit="return false">
+      <label>年付总价（¥）<input name="annual" type="number" min="0" step="0.01" value="204" /></label>
+      <label>同档月付价（¥，可选）<input name="monthly" type="number" min="0" step="0.01" value="20" /></label>
+    </form>
+    <p class="result" aria-live="polite" data-out>—</p>
+  </div>
+)}
+{show('pergb') && (
+  <div class="tool" id="calc-pergb">
+    <h3>每 GB 流量成本计算器</h3>
+    <p style="font-size:14px">先把付款周期与流量重置周期统一到「整个付款周期内可用的总流量」，再计算每 GB 成本。</p>
+    <form class="form-row" data-calc="pergb" onsubmit="return false">
+      <label>支付金额（¥）<input name="price" type="number" min="0" step="0.01" value="510" /></label>
+      <label>付款周期
+        <select name="months"><option value="1">月付（1 个月）</option><option value="3">季付（3 个月）</option><option value="6">半年付（6 个月）</option><option value="12" selected>年付（12 个月）</option><option value="24">两年付</option><option value="36">三年付</option><option value="0">一次性流量包</option></select>
+      </label>
+      <label>每次重置的流量（GB）<input name="gb" type="number" min="0" step="1" value="300" /></label>
+    </form>
+    <p class="result" aria-live="polite" data-out>—</p>
+  </div>
+)}
+{show('longterm') && (
+  <div class="tool" id="calc-longterm">
+    <h3>长期订阅成本计算器</h3>
+    <p style="font-size:14px">选择资料库中的品牌与周期套餐，查看使用 3 / 6 / 12 个月时，按不同可购买周期实际需要支付的金额。只列出该套餐实际提供的计费周期。</p>
+    <form class="form-row" data-calc="longterm" onsubmit="return false">
+      <label>品牌<select name="brand">{planData.map((b) => <option value={b.slug}>{b.name}</option>)}</select></label>
+      <label>周期套餐<select name="plan"></select></label>
+    </form>
+    <div class="tbl-wrap narrow"><table><thead><tr><th>使用时长</th><th>购买方式</th><th class="num">实际支付</th><th class="num">月均</th></tr></thead><tbody data-out><tr><td colspan="4">请选择套餐</td></tr></tbody></table></div>
+    <script type="application/json" data-plans set:html={JSON.stringify(planData)} />
+  </div>
+)}
+{show('latency') && (
+  <div class="tool" id="calc-latency">
+    <h3>网络延迟数据解读工具</h3>
+    <p style="font-size:14px">输入一次测试的延迟、抖动与丢包率，获得指标含义的通用解读。本工具不会、也无法根据延迟推算下载速度。</p>
+    <form class="form-row" data-calc="latency" onsubmit="return false">
+      <label>延迟（ms）<input name="lat" type="number" min="0" step="0.1" value="45" /></label>
+      <label>抖动（ms，可选）<input name="jit" type="number" min="0" step="0.1" placeholder="未知" /></label>
+      <label>丢包率（%，可选）<input name="loss" type="number" min="0" max="100" step="0.1" placeholder="未知" /></label>
+    </form>
+    <div class="result" aria-live="polite" data-out>—</div>
+  </div>
+)}
+{show('checklist') && (
+  <div class="tool" id="checklist">
+    <h3>消费者购买前检查清单</h3>
+    <ul class="checklist" data-checklist>
+      {CHECKLIST.map((c, i) => <li><label><input type="checkbox" name={`c${i}`} /> <span>{c}</span></label></li>)}
+    </ul>
+    <p class="result" aria-live="polite">已完成 <b data-done>0</b> / {CHECKLIST.length} 项。<span data-tip></span></p>
+  </div>
+)}
+<script>
+  const money = (v: number) => '¥' + (Math.round(v * 100) / 100).toFixed(2);
+  const nval = (f: HTMLFormElement, n: string) => { const v = (f.elements.namedItem(n) as HTMLInputElement | null)?.value; return v === undefined || v === '' ? NaN : Number(v); };
+
+  document.querySelectorAll<HTMLFormElement>('form[data-calc=annual]').forEach((f) => {
+    const out = f.parentElement!.querySelector('[data-out]')!;
+    const run = () => {
+      const a = nval(f, 'annual'), m = nval(f, 'monthly');
+      if (!(a > 0)) { out.textContent = '请输入有效的年付总价。'; return; }
+      let t = `年付折月价：${money(a / 12)} / 月（折算，非可购买月付价）。`;
+      if (m > 0) { const diff = m * 12 - a; t += ` 若按同档月付连续购买 12 个月需 ${money(m * 12)}，年付${diff >= 0 ? '少付' : '多付'} ${money(Math.abs(diff))}（约 ${(Math.abs(diff) / (m * 12) * 100).toFixed(1)}%）。年付需一次性支付全款，请同时考虑退款条款。`; }
+      out.textContent = t;
+    };
+    f.addEventListener('input', run); run();
+  });
+
+  document.querySelectorAll<HTMLFormElement>('form[data-calc=pergb]').forEach((f) => {
+    const out = f.parentElement!.querySelector('[data-out]')!;
+    const run = () => {
+      const p = nval(f, 'price'), mo = nval(f, 'months'), gb = nval(f, 'gb');
+      if (!(p > 0) || !(gb > 0)) { out.textContent = '请输入有效的金额与流量。'; return; }
+      const total = mo === 0 ? gb : gb * mo;
+      out.textContent = `周期内可用总流量：${total} GB；每 GB 成本：¥${(p / total).toFixed(3)}。` + (mo === 0 ? '（一次性流量包不过期，但需一次性付清。）' : `（按每月重置 ${gb} GB × ${mo} 个月计算；若重置周期为每 30 天，实际次数可能略有差异。未用完流量通常不结转。）`);
+    };
+    f.addEventListener('input', run); run();
+  });
+
+  document.querySelectorAll<HTMLFormElement>('form[data-calc=longterm]').forEach((f) => {
+    const root = f.parentElement!;
+    const data = JSON.parse(root.querySelector('[data-plans]')!.textContent!) as { slug: string; name: string; plans: { name: string; gb: number | null; prices: Record<string, number> }[] }[];
+    const bSel = f.elements.namedItem('brand') as HTMLSelectElement;
+    const pSel = f.elements.namedItem('plan') as HTMLSelectElement;
+    const out = root.querySelector('[data-out]')!;
+    const P: [string, string, number][] = [['monthly', '月付', 1], ['quarterly', '季付', 3], ['semiannual', '半年付', 6], ['annual', '年付', 12]];
+    const fill = () => {
+      const b = data.find((x) => x.slug === bSel.value)!;
+      pSel.innerHTML = b.plans.map((p, i) => `<option value="${i}">${p.name}（${p.gb ?? '?'} GB/月）</option>`).join('');
+    };
+    const run = () => {
+      const b = data.find((x) => x.slug === bSel.value)!;
+      const p = b.plans[Number(pSel.value) || 0];
+      if (!p) { out.innerHTML = '<tr><td colspan="4">该品牌没有周期套餐数据</td></tr>'; return; }
+      const rows: string[] = [];
+      for (const n of [3, 6, 12]) {
+        for (const [k, label, m] of P) {
+          const price = p.prices[k];
+          if (price == null) continue;
+          if (m > n) { rows.push(`<tr><td>${n} 个月</td><td>${label}（需一次购买 ${m} 个月）</td><td class="num">${money(price)}</td><td class="num">—</td></tr>`); continue; }
+          if (n % m !== 0) continue;
+          const total = price * (n / m);
+          rows.push(`<tr><td>${n} 个月</td><td>${label} × ${n / m}</td><td class="num">${money(total)}</td><td class="num">${money(total / n)}</td></tr>`);
+        }
+      }
+      out.innerHTML = rows.join('') || '<tr><td colspan="4">该套餐只提供单一价格</td></tr>';
+    };
+    bSel.addEventListener('change', () => { fill(); run(); });
+    pSel.addEventListener('change', run);
+    fill(); run();
+  });
+
+  document.querySelectorAll<HTMLFormElement>('form[data-calc=latency]').forEach((f) => {
+    const out = f.parentElement!.querySelector('[data-out]')!;
+    const run = () => {
+      const l = nval(f, 'lat'), j = nval(f, 'jit'), s = nval(f, 'loss');
+      const parts: string[] = [];
+      if (!(l >= 0)) { out.textContent = '请输入延迟数值。'; return; }
+      if (l < 50) parts.push(`延迟 ${l} ms：往返时间较短，网页打开、即时通讯与语音通话的响应会比较及时。常见于近距离地区节点（如港台新日）。`);
+      else if (l < 100) parts.push(`延迟 ${l} ms：属于常见区间，日常浏览、视频点播通常不受明显影响，对实时对战类游戏可能略有感知。`);
+      else if (l < 200) parts.push(`延迟 ${l} ms：远距离节点（如美国）常见区间。网页首包等待会变长，视频点播一般可通过缓冲弥补，实时互动类应用体验会下降。`);
+      else parts.push(`延迟 ${l} ms：偏高，可能是距离远、线路绕行或节点拥堵所致；建议在不同时段多测几次，并与同地区其他节点对比。`);
+      if (j >= 0) parts.push(j < 10 ? `抖动 ${j} ms：延迟波动小，语音视频通话较平稳。` : j < 30 ? `抖动 ${j} ms：存在一定波动，实时音视频可能偶有卡顿。` : `抖动 ${j} ms：波动明显，对视频会议与游戏影响较大。`);
+      if (s >= 0) parts.push(s === 0 ? '丢包率 0%：本次测试未观察到丢包。' : s < 1 ? `丢包率 ${s}%：轻微丢包，TCP 会重传，对浏览影响有限。` : `丢包率 ${s}%：丢包较明显，会拖慢下载并影响实时应用，建议更换节点或时段复测。`);
+      parts.push('注意：延迟只反映往返响应时间，不能据此推算下载或上传速度；单次结果也不能代表长期稳定性。');
+      out.innerHTML = parts.map((p) => `<p style="margin:0 0 4px">${p}</p>`).join('');
+    };
+    f.addEventListener('input', run); run();
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-checklist]').forEach((ul) => {
+    const root = ul.parentElement!;
+    const done = root.querySelector('[data-done]')!;
+    const tip = root.querySelector('[data-tip]')!;
+    const boxes = Array.from(ul.querySelectorAll<HTMLInputElement>('input'));
+    const run = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      done.textContent = String(n);
+      tip.textContent = n === boxes.length ? ' 全部完成，可以开始小额试用。' : ' 建议全部确认后再付款。';
+    };
+    boxes.forEach((b) => b.addEventListener('change', run)); run();
+  });
+</script>

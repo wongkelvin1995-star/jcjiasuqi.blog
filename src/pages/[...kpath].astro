@@ -1,0 +1,42 @@
+---
+// 百科专题页：permalink 由内容 frontmatter 决定（/accelerator/、/network/、/clients/、/guides/、/knowledge/xxx/ 等）
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { abs, KNOWLEDGE_CATEGORIES } from '../lib/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('knowledge');
+  return all.map((k) => ({ params: { kpath: k.data.permalink.replace(/^\/|\/$/g, '') }, props: { entry: k, all } }));
+}
+const { entry, all } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const toc = headings.filter((h) => h.depth === 2);
+const isKnowledge = d.permalink.startsWith('/knowledge/');
+const isGuide = d.permalink.startsWith('/guides/') && d.permalink !== '/guides/';
+const crumbs = [
+  ...(isKnowledge ? [{ href: '/knowledge/', label: '技术百科' }] : []),
+  ...(isGuide ? [{ href: '/guides/', label: '选购指南' }] : []),
+  { label: d.title.split(/[：？]/)[0] },
+];
+const siblings = all.filter((k: typeof entry) => k.id !== entry.id).sort((a: typeof entry, b: typeof entry) => a.data.category - b.data.category);
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, inLanguage: 'zh-CN',
+  url: abs(d.permalink), mainEntityOfPage: abs(d.permalink), datePublished: d.published, dateModified: d.updated,
+  articleSection: KNOWLEDGE_CATEGORIES[d.category], author: { '@type': 'Person', name: '啊南', url: abs('/author/anan/') },
+  publisher: { '@type': 'Organization', name: '机场加速器', url: abs('/') },
+}];
+---
+<BaseLayout title={d.seoTitle} description={d.description} path={d.permalink} crumbs={crumbs} jsonld={jsonld} ogType="article" published={d.published} updated={d.updated}>
+  <article class="panel">
+    <div class="panel-b prose">
+      <h1>{d.title}</h1>
+      <p class="article-meta"><span>百科分类：{KNOWLEDGE_CATEGORIES[d.category]}</span><span>编辑：<a href="/author/anan/">啊南</a></span><span>更新：<time datetime={d.updated}>{d.updated}</time></span></p>
+      {toc.length > 2 && <nav class="toc" aria-label="目录"><details open><summary>本页目录</summary><ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></details></nav>}
+      <Content />
+      <hr />
+      <h2>其他百科专题</h2>
+      <ul class="cols-2">{siblings.map((k) => <li><a href={k.data.permalink}>{k.data.title}</a></li>)}</ul>
+    </div>
+  </article>
+</BaseLayout>

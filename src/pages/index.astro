@@ -1,0 +1,360 @@
+﻿---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import BrandDirItem from '../components/BrandDirItem.astro';
+import PricingExplorer from '../components/PricingExplorer.astro';
+import Calculators from '../components/Calculators.astro';
+import FaqList from '../components/FaqList.astro';
+import { SITE, abs, ARTICLE_GROUPS } from '../lib/site';
+import {
+  brands, reports, getBrand, stats, minMonthly, minAnnualPerMonth, maxMonthlyTraffic, entryPlan, annualMini, money, gbText,
+  nodeCountText, unknown, CATEGORY_LABEL, BRAND_SOURCE, perGB,
+} from '../lib/data';
+
+const s = stats();
+const articles = (await getCollection('articles')).sort((a, b) => a.data.number - b.data.number);
+const knowledge = (await getCollection('knowledge')).sort((a, b) => a.data.category - b.data.category || a.data.order - b.data.order);
+const speedNotes = await getCollection('speedtests');
+
+const top = brands.slice(0, 10);
+const compareSet = brands.slice(0, 6);
+const cats = Object.keys(CATEGORY_LABEL).map((c) => ({ c, label: CATEGORY_LABEL[c], list: brands.filter((b) => b.notes?.categories.includes(c)) }));
+const budgetList = brands.filter((b) => (minMonthly(b) ?? 999) <= 20).sort((a, b) => minMonthly(a)! - minMonthly(b)!);
+const miniList = brands.flatMap((b) => annualMini(b).map((p) => ({ b, p }))).sort((x, y) => (x.p.prices.annual ?? 0) - (y.p.prices.annual ?? 0)).slice(0, 8);
+const gbList = brands
+  .flatMap((b) => b.plans.filter((p) => p.group === 'periodic' && p.prices.monthly != null && p.trafficGB).map((p) => ({ b, p, g: perGB(p.prices.monthly, p.trafficGB)! })))
+  .sort((x, y) => x.g - y.g)
+  .slice(0, 8);
+const bigList = brands
+  .flatMap((b) => b.plans.filter((p) => p.group === 'periodic' && (p.trafficGB ?? 0) >= 1000).map((p) => ({ b, p })))
+  .sort((x, y) => (y.p.trafficGB ?? 0) - (x.p.trafficGB ?? 0));
+const clientStats = {
+  official: brands.filter((b) => b.devices.usage?.includes('官方客户端')).length,
+  clash: brands.filter((b) => b.devices.clash?.includes('支持')).length,
+  linux: brands.filter((b) => b.devices.platforms?.includes('Linux')).length,
+  router: brands.filter((b) => /路由/.test(b.devices.platforms ?? '')).length,
+};
+
+const title = '机场加速器推荐｜机场推荐、网络加速器测评与选购指南';
+const description = SITE.description;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': abs('/#website'),
+    url: abs('/'),
+    name: SITE.name,
+    alternateName: SITE.nameEn,
+    inLanguage: 'zh-CN',
+    description,
+    publisher: { '@id': abs('/author/anan/#person') },
+    potentialAction: { '@type': 'SearchAction', target: abs('/search/') + '?q={search_term_string}', 'query-input': 'required name=search_term_string' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': abs('/#blog'),
+    url: abs('/'),
+    name: '机场加速器：机场推荐与网络加速服务研究中心',
+    inLanguage: 'zh-CN',
+    author: { '@type': 'Person', '@id': abs('/author/anan/#person'), name: SITE.author, url: abs('/author/anan/') },
+    blogPost: articles.map((a) => ({ '@type': 'BlogPosting', headline: a.data.title, url: abs(`/articles/${a.id}/`), datePublished: a.data.published, dateModified: a.data.updated })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '机场加速器品牌资料目录（编辑推荐顺序）',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    numberOfItems: brands.length,
+    itemListElement: brands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: abs(`/brands/${b.slug}/`) })),
+  },
+];
+---
+<BaseLayout title={title} description={description} path="/" jsonld={jsonld}>
+  <!-- 模块 02：核心 SEO 标题区域 -->
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">机场加速器：机场推荐与网络加速服务研究中心</h1>
+    <p class="lead">从网络加速原理、机场品牌、套餐价格、节点测速、客户端兼容性及实际使用条件等多个维度展开研究，帮助读者认识机场加速器，了解不同网络加速服务的特点，并选择适合自身需求的机场品牌。</p>
+    <p>机场加速器是一个专注于网络加速服务、机场品牌及消费者选购研究的中文技术博客。本站围绕机场加速器、网络加速器和机场推荐三个核心主题，通过整理品牌资料、分析套餐条件、研究网络节点表现及撰写原创技术知识文章，帮助读者了解不同网络服务之间的区别。</p>
+    <p>我们不仅关注机场品牌的价格、流量及节点数量，也关注网络表现、设备兼容性、服务限制、售后条件及消费者实际需求。本站希望为读者建立一个具有长期阅读价值、真实资料参考价值及消费者选购价值的网络加速知识门户。</p>
+    <p class="notice" style="margin:0">本站为第三方研究博客，并非任何机场品牌官网；品牌注册入口为推广链接（<a href="/disclosure/">披露说明</a>）。使用跨境网络服务时，请了解并遵守所在地适用的法律法规及服务条款。</p>
+  </section>
+
+  <!-- 模块 03 -->
+  <Panel title="网站资料研究概况" no="03" more={{ href: '/methodology/', label: '资料来源与方法' }}>
+    <div class="stats">
+      <div><b>{s.brands}</b><span>收录机场品牌</span></div>
+      <div><b>{s.plans}</b><span>已录入套餐</span></div>
+      <div><b>{s.periodicPlans}</b><span>周期套餐</span></div>
+      <div><b>{s.reports}</b><span>测速研究报告</span></div>
+      <div><b>{articles.length}</b><span>原创研究文章</span></div>
+      <div><b>{knowledge.length}</b><span>百科专题页</span></div>
+    </div>
+    <p style="font-size:14px;margin-top:8px">以上数字由资料库实时统计生成。品牌资料更新日期：{BRAND_SOURCE.updated}；其中 {s.reportImages} 份测速报告附有站长提供的整理图，另有 {s.brandSpeedRecords} 个品牌在资料库中带有文字测速记录（多为品牌方提供）。</p>
+  </Panel>
+
+  <!-- 模块 04 / 05 -->
+  <Panel title="什么是机场加速器" no="04" more={{ href: '/knowledge/airport-accelerator/', label: '机场加速器知识' }}>
+    <CopyText k="whatIsAirport" />
+  </Panel>
+  <Panel title="什么是加速器" no="05" more={{ href: '/accelerator/', label: '加速器专题' }}>
+    <CopyText k="whatIsAccelerator" />
+  </Panel>
+
+  <!-- 模块 06 -->
+  <Panel title="机场加速器可以提供哪些服务" no="06">
+    <CopyText k="services" />
+  </Panel>
+
+  <!-- 模块 07 -->
+  <Panel title="机场加速器、VPN 与游戏加速器区别" no="07" more={{ href: '/knowledge/accelerator-vpn/', label: '详细对比' }}>
+    <p>三类服务都常被称为"加速器"，但设计目标不同：机场加速器以订阅制代理节点和分流规则为核心，VPN 侧重整机加密隧道，游戏加速器则针对特定游戏服务器做路由优化。下表从工作方式、计费与适用场景几个角度对比，具体表现仍取决于服务商与网络环境。</p>
+    <div class="tbl-wrap">
+      <table>
+        <caption class="sr-only">机场加速器、VPN 与游戏加速器对比</caption>
+        <thead><tr><th>对比项</th><th>机场加速器</th><th>传统 VPN</th><th>游戏加速器</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">核心形态</th><td>多地区代理节点 + 订阅 + 客户端分流规则</td><td>建立整机加密隧道</td><td>针对游戏服务器的专用线路与路由</td></tr>
+          <tr><th scope="row">常见协议</th><td>Shadowsocks、VLESS、Trojan、Hysteria2 等</td><td>OpenVPN、WireGuard、IPsec 等</td><td>厂商自有协议或加速通道</td></tr>
+          <tr><th scope="row">流量处理</th><td>通常按规则分流，只让部分流量走节点</td><td>多为全部流量进入隧道</td><td>只处理指定游戏的流量</td></tr>
+          <tr><th scope="row">计费方式</th><td>按月流量档位，月付 / 年付 / 流量包</td><td>多按时长订阅</td><td>多按时长，常与游戏绑定</td></tr>
+          <tr><th scope="row">主要关注点</th><td>线路类型、节点地区、流量、倍率、晚高峰表现</td><td>隐私策略、加密强度、服务器分布</td><td>目标游戏服的延迟与丢包</td></tr>
+          <tr><th scope="row">不能保证的事</th><td>不能保证所有网站都变快，也不保证流媒体/AI 持续可用</td><td>不一定提升速度</td><td>对非游戏流量通常无帮助</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:14px">延伸阅读：<a href="/knowledge/game-accelerator/">游戏加速器与机场加速器的区别</a> · <a href="/articles/airport-accelerator-vs-vpn/">机场加速器与 VPN 有什么区别</a></p>
+  </Panel>
+
+  <!-- 模块 08 -->
+  <Panel title="机场加速器核心推荐榜" no="08" more={{ href: '/recommend/', label: '机场推荐专题' }}>
+    <p style="font-size:14px">以下顺序为资料库给定的<strong>编辑推荐 / 推广展示顺序</strong>，并非客观测评排名；本站因缺少足够的长期测试证据，暂不计算综合评分（<a href="/ranking/">说明</a>）。价格为资料库原值。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th class="num">序</th><th>品牌</th><th>研究定位</th><th class="num">最低月付</th><th class="num">最高月流量</th><th>测速资料</th></tr></thead>
+        <tbody>
+          {top.map((b) => (
+            <tr>
+              <td class="num">{b.editorialOrder}</td>
+              <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+              <td>{b.notes?.tagline ?? b.positioning}</td>
+              <td class="num">{money(minMonthly(b))}</td>
+              <td class="num">{gbText(maxMonthlyTraffic(b))}</td>
+              <td>{reports.filter((r) => r.brand === b.slug).map((r) => <a href={`/speedtest/${r.slug}/`}>{r.timeWindow}</a>)}{!reports.some((r) => r.brand === b.slug) && (b.speedtestRaw.join('').includes('待观察') ? '暂无' : '资料库文字记录')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <!-- 模块 09 -->
+  <Panel title="完整机场品牌资料目录" no="09" more={{ href: '/brands/', label: '品牌目录页' }}>
+    <div class="tbl-wrap">
+      <table>
+        <caption class="sr-only">机场加速器品牌目录</caption>
+        <thead><tr><th class="num">No.</th><th>品牌</th><th>线路（品牌说明）</th><th>节点</th><th>协议</th><th class="num">最低月付</th><th class="num">年付折月</th><th>退款</th></tr></thead>
+        <tbody>
+          {brands.map((b) => (
+            <tr>
+              <td class="num">{String(b.editorialOrder).padStart(2, '0')}</td>
+              <td><a href={`/brands/${b.slug}/`}>{b.name}</a>{b.englishName && <><br /><small>{b.englishName}</small></>}</td>
+              <td>{unknown(b.network.lineType?.split('\n')[0]?.replace(/：$/, ''))}</td>
+              <td>{nodeCountText(b)}</td>
+              <td>{unknown(b.network.protocol)}</td>
+              <td class="num">{money(minMonthly(b))}</td>
+              <td class="num">{minAnnualPerMonth(b) != null ? money(minAnnualPerMonth(b)) : '—'}</td>
+              <td>{unknown(b.service.refund)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <!-- 模块 10 -->
+  <Panel title="机场品牌独立介绍" no="10">
+    {brands.map((b) => <BrandDirItem brand={b} />)}
+  </Panel>
+
+  <!-- 模块 11 -->
+  <Panel title="不同机场加速器品牌对比" no="11" more={{ href: '/compare/', label: '自选品牌比较器' }}>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>项目</th>{compareSet.map((b) => <th><a href={`/brands/${b.slug}/`}>{b.name}</a></th>)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">入门套餐</th>{compareSet.map((b) => { const e = entryPlan(b); return <td>{e ? `${money(e.prices.monthly)} / ${e.trafficGB} GB` : '—'}</td>; })}</tr>
+          <tr><th scope="row">最高月流量</th>{compareSet.map((b) => <td>{gbText(maxMonthlyTraffic(b))}</td>)}</tr>
+          <tr><th scope="row">线路（品牌说明）</th>{compareSet.map((b) => <td>{unknown(b.network.lineType?.split('\n')[0])}</td>)}</tr>
+          <tr><th scope="row">设备数</th>{compareSet.map((b) => <td>{unknown(b.devices.deviceLimit)}</td>)}</tr>
+          <tr><th scope="row">支持系统</th>{compareSet.map((b) => <td>{unknown(b.devices.platforms)}</td>)}</tr>
+          <tr><th scope="row">退款</th>{compareSet.map((b) => <td>{unknown(b.service.refund)}</td>)}</tr>
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <!-- 模块 12 -->
+  <Panel title="机场加速器品牌分类" no="12">
+    <p style="font-size:14px">分类由本站根据资料库数据判断（例如"大流量档位"指有每月 1500 GB 及以上的周期套餐），同一品牌可属于多个分类。</p>
+    <div class="tbl-wrap narrow">
+      <table>
+        <tbody>
+          {cats.filter((c) => c.list.length).map((c) => <tr><th scope="row">{c.label}</th><td>{c.list.map((b, i) => <>{i > 0 && '、'}<a href={`/brands/${b.slug}/`}>{b.name}</a></>)}</td></tr>)}
+          {cats.every((c) => !c.list.length) && <tr><td>分类数据整理中。</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <!-- 模块 13 / 14 -->
+  <div class="cols-2">
+    <Panel title="新手机场加速器选购研究" no="13" more={{ href: '/guides/beginners/', label: '新手指南' }}><CopyText k="beginner" /></Panel>
+    <Panel title="长期使用机场加速器研究" no="14" more={{ href: '/articles/long-term-use-conditions/', label: '长期使用条件' }}><CopyText k="longTerm" /></Panel>
+  </div>
+
+  <!-- 模块 15 -->
+  <Panel title="机场加速器推荐依据" no="15" more={{ href: '/methodology/', label: '完整方法' }}>
+    <ul>
+      <li><strong>资料来源：</strong>品牌资料来自本站资料库（{BRAND_SOURCE.updated} 更新），价格、流量、节点与条款原样呈现，未改动数值。</li>
+      <li><strong>推荐顺序：</strong>品牌排列采用资料库给定的编辑推荐 / 推广展示顺序，不代表客观测评名次。</li>
+      <li><strong>研究指数 AARI：</strong>本站设计了六维度的机场加速器综合研究指数，但目前缺少长期、多时段、同条件的测试证据，因此不对任何品牌计算综合分。</li>
+      <li><strong>测速资料：</strong>测速数值逐项转录自站长提供的整理图；本站未独立复测，也不据单次截图推断长期稳定或加速比例。</li>
+      <li><strong>商业关系：</strong>品牌注册入口为推广链接，可能产生佣金，链接均标注 rel="sponsored"。详见<a href="/disclosure/">商业推广披露</a>。</li>
+    </ul>
+  </Panel>
+
+  <!-- 模块 16 / 17 -->
+  <Panel title="机场加速器套餐价格总表与筛选器" no="16–17" more={{ href: '/pricing/', label: '价格专题页' }}>
+    <p style="font-size:14px">下表完整列出资料库中 {s.plans} 个套餐，可按品牌、类型、计费周期、月均预算、流量与设备条件筛选排序。</p>
+    <PricingExplorer idPrefix="home" maxRows={30} />
+  </Panel>
+
+  <!-- 模块 18 -->
+  <Panel title="便宜机场加速器研究" no="18" more={{ href: '/budget/', label: '便宜机场加速器' }}>
+    <CopyText k="budget" />
+    <div class="cols-2">
+      <div>
+        <h3>周期套餐月付 ≤ ¥20 的品牌</h3>
+        <ul class="list-plain">{budgetList.map((b) => { const e = entryPlan(b); return <li><a href={`/brands/${b.slug}/`}>{b.name}</a>：{e?.name} {money(e?.prices.monthly)}/月，{e?.trafficGB} GB</li>; })}</ul>
+      </div>
+      <div>
+        <h3>年付小包价格（低到高）</h3>
+        <ul class="list-plain">{miniList.map(({ b, p }) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a>：{p.name} {money(p.prices.annual)}/年，{p.trafficGB} GB/月</li>)}</ul>
+      </div>
+    </div>
+  </Panel>
+
+  <!-- 模块 19 -->
+  <Panel title="高性价比机场加速器研究" no="19" more={{ href: '/articles/value-for-money-choice/', label: '性价比怎么选' }}>
+    <CopyText k="value" />
+    <h3>月付每 GB 成本最低的 8 个周期套餐</h3>
+    <div class="tbl-wrap narrow"><table>
+      <thead><tr><th>品牌</th><th>套餐</th><th class="num">月流量</th><th class="num">月付</th><th class="num">每 GB</th></tr></thead>
+      <tbody>{gbList.map(({ b, p, g }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.trafficGB} GB</td><td class="num">{money(p.prices.monthly)}</td><td class="num">¥{g.toFixed(3)}</td></tr>)}</tbody>
+    </table></div>
+    <p class="muted" style="font-size:13px">每 GB 成本只反映价格与流量的比值，不包含线路质量、售后与退款条件，大流量档单价低不代表适合流量用得少的人。</p>
+  </Panel>
+
+  <!-- 模块 20 -->
+  <Panel title="大流量机场加速器研究" no="20" more={{ href: '/traffic/', label: '大流量专题' }}>
+    <CopyText k="traffic" />
+    <div class="tbl-wrap narrow"><table>
+      <thead><tr><th>品牌</th><th>套餐</th><th class="num">月流量</th><th class="num">月付</th><th class="num">年付</th></tr></thead>
+      <tbody>{bigList.map(({ b, p }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.trafficGB} GB</td><td class="num">{money(p.prices.monthly)}</td><td class="num">{p.prices.annual != null ? money(p.prices.annual) : '—'}</td></tr>)}</tbody>
+    </table></div>
+  </Panel>
+
+  <!-- 模块 21 -->
+  <Panel title="机场加速器套餐成本计算器" no="21" more={{ href: '/tools/', label: '全部工具' }}>
+    <Calculators only={['annual', 'pergb']} />
+  </Panel>
+
+  <!-- 模块 22 / 23 -->
+  <Panel title="机场加速器网络技术研究" no="22" more={{ href: '/network/', label: '线路知识' }}><CopyText k="networkTech" /></Panel>
+  <Panel title="机场节点与网络线路百科" no="23" more={{ href: '/knowledge/nodes/', label: '节点知识' }}><CopyText k="nodesLines" /></Panel>
+
+  <!-- 模块 24 -->
+  <Panel title="真实机场加速器测速档案" no="24" more={{ href: '/speedtest/', label: '测速研究中心' }}>
+    <p style="font-size:14px">以下记录均为客户端节点延迟，来自站长提供的整理图或资料库文字。不同品牌测试时段不同，不能直接横向排名。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>报告</th><th>北京时间</th><th>时段</th><th class="num">节点 / 响应</th><th class="num">响应率</th><th class="num">平均延迟</th><th>原图</th></tr></thead>
+        <tbody>
+          {reports.map((r) => (
+            <tr>
+              <td><a href={`/speedtest/${r.slug}/`}>{getBrand(r.brand)?.name}</a></td>
+              <td>{r.timeWindow}</td>
+              <td>{r.period}</td>
+              <td class="num">{r.summary.total} / {r.summary.responded}</td>
+              <td class="num">{r.summary.responseRate}%</td>
+              <td class="num">{r.summary.avg} ms</td>
+              <td>{r.image ? '有' : '无（文字记录）'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <!-- 模块 25 -->
+  <Panel title="网络加速表现原创分析" no="25">
+    <ul class="post-list">
+      {reports.map((r) => {
+        const n = speedNotes.find((x) => x.data.report === r.slug);
+        return (
+          <li>
+            <h3><a href={`/speedtest/${r.slug}/`}>{r.title}</a></h3>
+            <p>{n?.data.excerpt ?? `${getBrand(r.brand)?.name} ${r.timeWindow} 时段 ${r.summary.total} 个节点延迟记录的研究解读。`}</p>
+          </li>
+        );
+      })}
+    </ul>
+  </Panel>
+
+  <!-- 模块 26 / 27 -->
+  <Panel title="机场网络延迟及稳定性研究" no="26" more={{ href: '/stability/', label: '稳定性专题' }}><CopyText k="latencyStability" /></Panel>
+  <Panel title="机场加速器客户端及设备知识" no="27" more={{ href: '/clients/', label: '客户端知识' }}>
+    <CopyText k="clients" />
+    <p style="font-size:14px">资料库统计：{brands.length} 家品牌中，{clientStats.official} 家提供官方客户端登录使用，{clientStats.clash} 家注明可导入 Clash 等第三方客户端（多数需联系客服获取订阅），{clientStats.linux} 家列出 Linux 支持，{clientStats.router} 家列出路由器 / 软路由支持。</p>
+  </Panel>
+
+  <!-- 模块 28 -->
+  <Panel title={`机场加速器 ${articles.length} 篇原创研究文章`} no="28" more={{ href: '/articles/', label: '文章目录' }}>
+    {ARTICLE_GROUPS.map((g) => (
+      articles.some((a) => a.data.group === g) && (
+        <>
+          <h3>{g}</h3>
+          <ul class="post-list">
+            {articles.filter((a) => a.data.group === g).map((a) => (
+              <li>
+                <h3 style="font-size:16.5px"><a href={`/articles/${a.id}/`}>{String(a.data.number).padStart(2, '0')}. {a.data.title}</a></h3>
+                <p>{a.data.excerpt}</p>
+                <span class="meta">作者：啊南 · 发布 {a.data.published} · 更新 {a.data.updated}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    ))}
+  </Panel>
+
+  <!-- 模块 29 -->
+  <Panel title="机场加速器选购与消费风险指南" no="29" more={{ href: '/risk-watch/', label: '消费风险' }}>
+    <CopyText k="riskGuide" />
+    <p><a class="btn small" href="/tools/#checklist">打开购买前检查清单</a> <a class="btn small alt" href="/guides/">选购指南</a></p>
+  </Panel>
+
+  <!-- 模块 30 -->
+  <Panel title="机场加速器常见问题（FAQ）" no="30" more={{ href: '/faq/', label: 'FAQ 页面' }}>
+    <FaqList />
+  </Panel>
+
+  <!-- 模块 31 -->
+  <Panel title="关于作者及网站编辑标准" no="31">
+    <p>机场加速器由<a href="/author/anan/">啊南</a>编辑。本站以第三视角整理品牌资料、套餐条款与测速记录，并撰写原创知识文章。编辑标准包括：价格与数据原样引用并标注来源；不虚构使用经历、评分与用户评价；只根据实际资料下结论；发现错误按<a href="/corrections/">纠错机制</a>更新并记录日期；存在推广关系时明确披露。</p>
+    <p><a href="/about/">关于本站</a> · <a href="/methodology/">评测方法与资料来源</a> · <a href="/disclosure/">商业推广披露</a></p>
+  </Panel>
+</BaseLayout>

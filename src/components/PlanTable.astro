@@ -1,0 +1,59 @@
+---
+import type { Brand } from '../lib/data';
+import { GROUP_LABEL, PERIOD_LABEL, money, perGB } from '../lib/data';
+interface Props { brand: Brand }
+const { brand: b } = Astro.props;
+const periodicPlans = b.plans.filter((p) => p.group === 'periodic');
+const others = b.plans.filter((p) => p.group !== 'periodic');
+const cols = (['monthly', 'quarterly', 'semiannual', 'annual', 'biennial', 'triennial'] as const).filter((k) => periodicPlans.some((p) => p.prices[k] != null));
+---
+{periodicPlans.length > 0 && (
+  <div class="tbl-wrap">
+    <table>
+      <caption class="sr-only">{b.name} 周期套餐价格（资料库原值）</caption>
+      <thead>
+        <tr>
+          <th>周期套餐</th><th class="num">月流量</th>
+          {cols.map((c) => <th class="num">{PERIOD_LABEL[c]}</th>)}
+          {periodicPlans.some((p) => p.prices.annual != null) && <th class="num">年付折月*</th>}
+          <th class="num">月付每 GB</th>
+        </tr>
+      </thead>
+      <tbody>
+        {periodicPlans.map((p) => (
+          <tr>
+            <td>{p.name}{p.note && <small>（{p.note}）</small>}</td>
+            <td class="num">{p.trafficGB != null ? `${p.trafficGB} GB` : '未知'}</td>
+            {cols.map((c) => <td class="num">{p.prices[c] != null ? money(p.prices[c]) : '—'}</td>)}
+            {periodicPlans.some((x) => x.prices.annual != null) && <td class="num">{p.prices.annual != null ? money(Math.round((p.prices.annual / 12) * 100) / 100) : '—'}</td>}
+            <td class="num">{perGB(p.prices.monthly, p.trafficGB) != null ? `¥${perGB(p.prices.monthly, p.trafficGB)!.toFixed(3)}` : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+{b.longTermNotes.length > 0 && <p style="font-size:14px">长周期说明（资料库原文）：{b.longTermNotes.join('；')}</p>}
+{others.length > 0 && (
+  <div class="tbl-wrap">
+    <table>
+      <caption class="sr-only">{b.name} 年付小包、不限时流量包与定制方案</caption>
+      <thead><tr><th>类型</th><th>套餐</th><th class="num">流量</th><th class="num">价格</th><th>说明</th></tr></thead>
+      <tbody>
+        {others.map((p) => {
+          const [k, v] = Object.entries(p.prices)[0] ?? [];
+          return (
+            <tr>
+              <td>{GROUP_LABEL[p.group] ?? p.group}</td>
+              <td>{p.name}</td>
+              <td class="num">{p.trafficGB != null ? `${p.trafficGB} GB${p.trafficCycle === 'month' ? '/月' : p.trafficCycle === 'once' ? '（不过期）' : ''}` : p.trafficCycle === 'custom' ? '按需定制' : '未知'}</td>
+              <td class="num">{v != null ? `${money(v as number)}${k === 'monthly' ? '/月' : k === 'annual' ? '/年' : ''}` : '未知'}</td>
+              <td>{[p.note, p.deviceLimit ? `限 ${p.deviceLimit} 台设备` : null].filter(Boolean).join('；') || '—'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+)}
+<p style="font-size:13px" class="muted">* 年付折月 = 年付总价 ÷ 12，仅为成本折算，并非可单独购买的月付价格。月付每 GB = 月付价 ÷ 月流量。价格以品牌结算页为准，优惠码折扣未计入。</p>

@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Panel from '../../components/Panel.astro';
+import CopyText from '../../components/CopyText.astro';
+import { ARTICLE_GROUPS, abs } from '../../lib/site';
+const articles = (await getCollection('articles')).sort((a, b) => a.data.number - b.data.number);
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '机场加速器原创研究文章', url: abs('/articles/'), inLanguage: 'zh-CN',
+  mainEntity: { '@type': 'ItemList', itemListElement: articles.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/articles/${a.id}/`), name: a.data.title })) } }];
+---
+<BaseLayout title="机场加速器原创文章｜加速器知识、机场推荐与测速研究" description={`机场加速器原创研究文章目录，共 ${articles.length} 篇，涵盖机场加速器核心知识、加速器技术百科、机场推荐与品牌选择、套餐价格研究及网络测速研究五个栏目。`} path="/articles/" crumbs={[{ label: '原创文章' }]} jsonld={jsonld}>
+  <div class="hero">
+    <h1>机场加速器原创研究文章</h1>
+    <CopyText k="articlesIntro" fallback="围绕机场加速器、加速器与机场推荐三个核心主题撰写的原创研究文章。" />
+  </div>
+  {ARTICLE_GROUPS.map((g) => articles.some((a) => a.data.group === g) && (
+    <Panel title={g}>
+      <ul class="post-list">
+        {articles.filter((a) => a.data.group === g).map((a) => (
+          <li>
+            <h2 style="font-size:17px;margin:0 0 3px"><a href={`/articles/${a.id}/`}>{String(a.data.number).padStart(2, '0')}. {a.data.title}</a></h2>
+            <p>{a.data.excerpt}</p>
+            <span class="meta">啊南 · {a.data.published} · <a href={`/articles/${a.id}/`}>阅读全文 »</a></span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  ))}
+</BaseLayout>

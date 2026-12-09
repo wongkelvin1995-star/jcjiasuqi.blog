@@ -1,0 +1,38 @@
+---
+import type { Brand } from '../lib/data';
+import { minMonthly, minAnnualPerMonth, maxMonthlyTraffic, entryPlan, money, gbText, nodeCountText, unknown, CATEGORY_LABEL, BRAND_SOURCE } from '../lib/data';
+interface Props { brand: Brand; level?: 2 | 3; showLinks?: boolean }
+const { brand: b, level = 3, showLinks = true } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
+const ep = entryPlan(b);
+const lim = b.notes?.sections.limitations?.[0];
+---
+<article class="dir-item" id={`brand-${b.slug}`}>
+  <div class="dir-rank" title="资料库给定的编辑推荐顺序"><span>No.<b>{String(b.editorialOrder).padStart(2, '0')}</b></span></div>
+  <div>
+    <H><a href={`/brands/${b.slug}/`}>{b.name}</a> {b.englishName && <small>{b.englishName}</small>}</H>
+    <p class="dir-tag">{b.notes?.tagline ?? b.positioning}</p>
+    {b.notes && <p style="font-size:15px;margin-bottom:6px">{b.notes.summary}</p>}
+    <dl class="dir-facts">
+      <div><dt>周期套餐最低月付</dt><dd>{money(minMonthly(b))}{ep && ep.trafficGB ? `（${ep.trafficGB} GB/月）` : ''}</dd></div>
+      <div><dt>年付折月最低</dt><dd>{minAnnualPerMonth(b) != null ? `${money(minAnnualPerMonth(b))}/月（折算）` : '未提供年付价'}</dd></div>
+      <div><dt>最高月流量档</dt><dd>{gbText(maxMonthlyTraffic(b))}</dd></div>
+      <div><dt>节点</dt><dd>{nodeCountText(b)} · {b.network.regions.length} 个地区</dd></div>
+      <div><dt>线路（品牌说明）</dt><dd>{unknown(b.network.lineType?.split('\n')[0])}</dd></div>
+      <div><dt>客户端</dt><dd>{b.devices.usage ? '官方客户端' : '未知'}{b.devices.clash?.includes('支持') ? ' · 可导入 Clash' : ''}</dd></div>
+    </dl>
+    {b.notes && (
+      <p style="margin:0 0 6px">
+        {b.notes.categories.map((c) => <span class:list={['badge', { risk: c === 'refund-unclear' }]}>{CATEGORY_LABEL[c] ?? c}</span>)}
+      </p>
+    )}
+    {lim && <p style="font-size:13.5px;margin:0 0 6px"><span class="risk-text">已知限制：</span>{lim}</p>}
+    {showLinks && (
+      <div class="dir-links">
+        <a class="btn small" href={`/brands/${b.slug}/`}>品牌研究详情</a>
+        {b.affiliateUrl && <a class="btn small alt" href={b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">注册入口<span class="sr-only">（推广链接，新窗口）</span></a>}
+        <span class="spons">注册入口为推广链接 · 资料更新 {BRAND_SOURCE.updated}</span>
+      </div>
+    )}
+  </div>
+</article>

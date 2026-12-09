@@ -1,0 +1,33 @@
+{
+  "name": "jcjiasuqi-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "机场加速器 jcjiasuqi.blog — 网络加速服务研究与机场推荐博客（Astro 静态站点）",
+  "scripts": {
+    "import:brands": "node scripts/import-brands.mjs",
+    "import:speedtests": "node scripts/import-speedtests.mjs",
+    "validate:data": "node scripts/validate-data.mjs",
+    "validate:content": "node scripts/validate-content.mjs",
+    "validate:seo": "node scripts/validate-seo.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
+    "dev": "astro dev",
+    "check": "astro check",
+    "lint": "node scripts/validate-data.mjs && node scripts/validate-content.mjs",
+    "build": "astro build && pagefind --site dist --output-subdir pagefind",
+    "postbuild": "node scripts/validate-seo.mjs && node scripts/check-links.mjs",
+    "preview": "astro preview --port 4321",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.65.2",
+    "pagefind": "1.6.0",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3"
+  }
+}

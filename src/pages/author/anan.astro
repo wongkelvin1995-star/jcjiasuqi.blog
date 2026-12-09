@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import StaticPage from '../../components/StaticPage.astro';
+import { abs } from '../../lib/site';
+const articles = (await getCollection('articles')).sort((a, b) => a.data.number - b.data.number);
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'ProfilePage', url: abs('/author/anan/'), inLanguage: 'zh-CN',
+  mainEntity: { '@type': 'Person', '@id': abs('/author/anan/#person'), name: '啊南', url: abs('/author/anan/'), description: '机场加速器（jcjiasuqi.blog）编辑，负责网络加速服务资料整理与原创知识文章撰写。' } }];
+---
+<StaticPage title="作者啊南｜机场加速器编辑" h1="作者：啊南" description="啊南是机场加速器（jcjiasuqi.blog）的编辑，负责整理机场品牌资料、套餐价格与测速记录，撰写网络加速知识与机场选购研究文章。本页列出其编辑职责与全部文章。" path="/author/anan/" crumb="作者啊南" jsonld={jsonld}>
+  <p>啊南是机场加速器（jcjiasuqi.blog）的编辑，以第三视角整理网络加速服务资料。工作内容包括：</p>
+  <ul>
+    <li>维护机场品牌资料库，核对价格、流量、节点与服务条款的一致性；</li>
+    <li>将站长提供的测速整理图转写为文字数据，并撰写研究解说；</li>
+    <li>撰写机场加速器、加速器与机场推荐相关的原创知识文章与百科；</li>
+    <li>处理读者纠错反馈并记录更新。</li>
+  </ul>
+  <p>说明：本站不对作者的职业履历、测试资历作任何宣称；文章与品牌页面中的结论均基于页面列出的资料，未包含作者个人长期使用经验。编辑标准见<a href="/methodology/#editorial">评测方法</a>。</p>
+  <h2>啊南撰写的文章（{articles.length} 篇）</h2>
+  <ol>{articles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a> <small>（{a.data.published}）</small></li>)}</ol>
+</StaticPage>

@@ -1,0 +1,42 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import BrandDirItem from '../components/BrandDirItem.astro';
+import { brands, CATEGORY_LABEL, BRAND_SOURCE } from '../lib/data';
+import { abs } from '../lib/site';
+const needs = [
+  { k: 'beginner', t: '第一次使用、希望登录即用', d: '优先看提供官方客户端、可小额月付的品牌，先用最短周期验证。' },
+  { k: 'budget', t: '预算有限或流量用得少', d: '关注月付 ¥20 左右的入门档和 ¥79–¥120/年的年付小包，注意小包流量与线路档位。' },
+  { k: 'traffic', t: '家庭多设备、高清影音、大流量', d: '关注每月 1500 GB 及以上档位，同时比较每 GB 成本与流量重置规则。' },
+  { k: 'timepack', t: '使用频率不固定', d: '不限时流量包流量不过期，但每 GB 单价通常高于周期套餐。' },
+  { k: 'dedicated', t: '跨境电商、直播等需要独享 IP', d: '独享 / 定制线路月费在 ¥550–¥999 区间，需与客服确认交付细节。' },
+  { k: 'multi-region', t: '需要港台日新美以外的地区', d: '少数品牌列出韩国、东南亚或欧洲节点，数量较少，需核实是否仍在提供。' },
+];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '机场推荐', url: abs('/recommend/'), inLanguage: 'zh-CN',
+  mainEntity: { '@type': 'ItemList', numberOfItems: brands.length, itemListElement: brands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: abs(`/brands/${b.slug}/`) })) } }];
+---
+<BaseLayout title="机场推荐｜机场加速器品牌推荐与选择依据" description={`机场推荐专题：从网络加速服务角度整理 ${brands.length} 个机场加速器品牌，按使用需求分类推荐，公开推荐依据、资料来源与推广关系，帮助读者选择适合自己的机场。`} path="/recommend/" crumbs={[{ label: '机场推荐' }]} jsonld={jsonld}>
+  <div class="hero">
+    <h1>机场推荐：机场加速器品牌推荐与选择依据</h1>
+    <CopyText k="recommendIntro" fallback="本页从网络加速服务的角度整理机场推荐。" />
+    <p class="notice" style="margin:0">推荐顺序为资料库给定的编辑推荐 / 推广展示顺序（资料更新 {BRAND_SOURCE.updated}），不是测评名次；注册入口为推广链接。</p>
+  </div>
+  <Panel title="按使用需求推荐">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>使用需求</th><th>选择要点</th><th>资料库中符合条件的品牌</th></tr></thead>
+      <tbody>{needs.map((n) => <tr><th scope="row">{n.t}</th><td>{n.d}</td><td>{brands.filter((b) => b.notes?.categories.includes(n.k)).map((b, i) => <>{i > 0 && '、'}<a href={`/brands/${b.slug}/`}>{b.name}</a></>)}</td></tr>)}</tbody>
+    </table></div>
+    <p style="font-size:14px">分类标签说明：{Object.values(CATEGORY_LABEL).join('、')}。分类由本站依据资料库数据判断，详见<a href="/methodology/">评测方法</a>。</p>
+  </Panel>
+  <Panel title="机场加速器推荐列表">
+    {brands.map((b) => <BrandDirItem brand={b} />)}
+  </Panel>
+  <Panel title="选购前的三点提醒">
+    <ol>
+      <li>先阅读<a href="/guides/beginners/">新手选购指南</a>与<a href="/tools/#checklist">购买前检查清单</a>，确认退款与设备条款。</li>
+      <li>首次购买建议选最短周期，在自己最常用的时段验证后再考虑年付，详见<a href="/articles/monthly-vs-annual/">月付与年付的区别</a>。</li>
+      <li>请了解并遵守所在地适用的法律法规及各平台服务条款。</li>
+    </ol>
+  </Panel>
+</BaseLayout>

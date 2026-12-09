@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import { reports, getBrand } from '../lib/data';
+---
+<BaseLayout title="稳定机场加速器研究｜如何判断机场网络稳定性" description="稳定机场加速器研究：说明判断机场网络稳定性需要的多时段、多日测试条件，展示本站现有节点响应率与超时记录，并解释为何单张测速截图不能证明长期稳定。" path="/stability/" crumbs={[{ label: '稳定性研究' }]}>
+  <div class="hero">
+    <h1>稳定机场加速器研究：如何判断网络稳定性</h1>
+    <CopyText k="stabilityIntro" fallback="稳定性需要长期、多时段的测试记录才能判断。" />
+  </div>
+  <Panel title="现有记录中的响应率与超时（单次截图）">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>品牌</th><th>北京时间</th><th class="num">响应率</th><th>超时节点</th><th>地区内延迟离散度（最高−最低）</th></tr></thead>
+      <tbody>{reports.map((r) => <tr><td><a href={`/speedtest/${r.slug}/`}>{getBrand(r.brand)?.name}</a></td><td>{r.timeWindow}</td><td class="num">{r.summary.responseRate}%</td><td>{r.timeoutNodes.join('、') || '无'}</td><td>{r.regions.filter((g) => g.max != null).map((g) => `${g.name} ${g.max! - g.min!} ms`).join('；')}</td></tr>)}</tbody>
+    </table></div>
+    <p style="font-size:14px">这些都是单一时段的一次读数：响应率 100% 只说明那一刻节点有回应，不代表全天或长期在线；地区内离散度较小说明同地区节点延迟接近，也不等于稳定。</p>
+  </Panel>
+  <Panel title="本站认为可用于判断稳定性的证据">
+    <ul>
+      <li>连续 7 天以上、每天覆盖早间、午间、傍晚与 20:00–23:00 晚高峰的记录；</li>
+      <li>同一地点、同一设备与运营商、同一测试工具；</li>
+      <li>记录超时率、延迟中位数与波动（抖动）、丢包率，而非只看最低延迟；</li>
+      <li>对比未使用服务时的直连基准，区分本地网络问题与节点问题。</li>
+    </ul>
+    <p>延伸阅读：<a href="/articles/judge-stability/">稳定机场加速器应该如何判断</a> · <a href="/articles/why-speedtest-varies/">为什么测速结果会发生变化</a> · <a href="/knowledge/speedtest-metrics/">测速指标详解</a></p>
+  </Panel>
+</BaseLayout>

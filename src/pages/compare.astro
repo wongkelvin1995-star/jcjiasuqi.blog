@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import CompareTool from '../components/CompareTool.astro';
+import { brands, minMonthly, minAnnualPerMonth, maxMonthlyTraffic, nodeCountText, money, gbText, unknown, hasGroup } from '../lib/data';
+---
+<BaseLayout title="机场加速器品牌对比｜价格、流量、线路与售后横向比较" description="机场加速器品牌对比工具：自选 2–4 家机场品牌，横向比较套餐价格、年付折月、流量档位、节点线路、协议、设备兼容性、退款与客服条件，另附全部品牌对比总表。" path="/compare/" crumbs={[{ label: '品牌对比' }]}>
+  <div class="hero">
+    <h1>机场加速器品牌对比</h1>
+    <CopyText k="compareIntro" fallback="自选品牌进行横向比较。" />
+  </div>
+  <Panel title="自选品牌比较器"><CompareTool /></Panel>
+  <Panel title="全部品牌对比总表">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>品牌</th><th class="num">最低月付</th><th class="num">年付折月</th><th class="num">最高月流量</th><th>节点</th><th>协议</th><th>流量包</th><th>独享</th><th>退款</th></tr></thead>
+      <tbody>{brands.map((b) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td class="num">{money(minMonthly(b))}</td><td class="num">{minAnnualPerMonth(b) != null ? money(minAnnualPerMonth(b)) : '—'}</td><td class="num">{gbText(maxMonthlyTraffic(b))}</td><td>{nodeCountText(b)}</td><td>{unknown(b.network.protocol)}</td><td>{hasGroup(b, 'unlimited-time') ? '有' : '无'}</td><td>{hasGroup(b, 'dedicated') ? '有' : '无'}</td><td>{unknown(b.service.refund)}</td></tr>)}</tbody>
+    </table></div>
+    <p class="muted" style="font-size:13px">数据均为资料库原值或其算术折算；线路、节点、退款为品牌说明，未独立核验。比较方法参见<a href="/articles/compare-brands-method/">机场加速器品牌怎么比较</a>。</p>
+  </Panel>
+</BaseLayout>

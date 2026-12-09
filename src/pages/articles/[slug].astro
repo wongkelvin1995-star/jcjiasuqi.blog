@@ -1,0 +1,50 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { abs } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles');
+  return all.map((a) => ({ params: { slug: a.id }, props: { entry: a, all } }));
+}
+const { entry, all } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const path = `/articles/${entry.id}/`;
+const related = d.related.map((s: string) => all.find((a: typeof entry) => a.id === s)).filter(Boolean) as typeof all;
+const sorted = all.slice().sort((a: typeof entry, b: typeof entry) => a.data.number - b.data.number);
+const i = sorted.findIndex((a: typeof entry) => a.id === entry.id);
+const prev = sorted[i - 1];
+const next = sorted[i + 1];
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title, description: d.description, inLanguage: 'zh-CN',
+  url: abs(path), mainEntityOfPage: abs(path), datePublished: d.published, dateModified: d.updated, keywords: d.keywords.join(','),
+  articleSection: d.group, author: { '@type': 'Person', name: '啊南', url: abs('/author/anan/') },
+  publisher: { '@type': 'Organization', name: '机场加速器', url: abs('/') }, isPartOf: { '@id': abs('/#blog') },
+}];
+---
+<BaseLayout title={d.seoTitle} description={d.description} path={path} crumbs={[{ href: '/articles/', label: '原创文章' }, { label: d.title }]} jsonld={jsonld} ogType="article" published={d.published} updated={d.updated}>
+  <article class="panel">
+    <div class="panel-b prose">
+      <h1>{d.title}</h1>
+      <p class="article-meta"><span>作者：<a href="/author/anan/">啊南</a></span><span>分类：{d.group}</span><span>发布：<time datetime={d.published}>{d.published}</time></span><span>更新：<time datetime={d.updated}>{d.updated}</time></span></p>
+      <p class="notice info"><strong>摘要：</strong>{d.excerpt}</p>
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="文章目录"><details open><summary>正文目录</summary>
+          <ol>{toc.map((h) => <li class={h.depth === 3 ? 'd3' : ''}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </details></nav>
+      )}
+      <Content />
+      <hr />
+      <p style="font-size:14px" class="muted">本文为啊南撰写的原创研究文章，引用的品牌价格与测速数字来自本站资料库，请以品牌官方结算页及最新测试为准。使用跨境网络服务时请遵守所在地法律法规。发现错误请<a href="/corrections/">反馈纠错</a>。</p>
+      {related.length > 0 && (
+        <><h2>相关文章</h2><ul>{related.map((r) => <li><a href={`/articles/${r.id}/`}>{r.data.title}</a></li>)}</ul></>
+      )}
+      <p style="font-size:14px">
+        {prev && <a href={`/articles/${prev.id}/`}>« {prev.data.title}</a>}{prev && next && <br />}
+        {next && <a href={`/articles/${next.id}/`}>{next.data.title} »</a>}
+      </p>
+    </div>
+  </article>
+</BaseLayout>

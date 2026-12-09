@@ -1,0 +1,21 @@
+---
+import { FAQ } from '../lib/copy';
+interface Props { headingLevel?: 2 | 3 }
+const { headingLevel = 3 } = Astro.props;
+const H = headingLevel === 2 ? 'h2' : 'h3';
+const groups = [...new Set(FAQ.map((f) => f.group))];
+---
+<div class="faq">
+  {groups.map((g) => (
+    <>
+      <H>{g}</H>
+      {FAQ.filter((f) => f.group === g).map((f) => (
+        <details id={`faq-${f.id}`}>
+          <summary>{String(f.id).padStart(2, '0')}. {f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </>
+  ))}
+  {FAQ.length === 0 && <p>常见问题整理中。</p>}
+</div>

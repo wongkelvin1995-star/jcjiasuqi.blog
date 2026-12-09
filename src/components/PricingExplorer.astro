@@ -1,0 +1,151 @@
+﻿---
+import { brands, GROUP_LABEL, money, perGB } from '../lib/data';
+interface Props { idPrefix?: string; initialGroup?: string; maxRows?: number }
+const { idPrefix = 'pe', initialGroup = '', maxRows = 0 } = Astro.props;
+const rows = brands.flatMap((b) =>
+  b.plans.map((p) => {
+    const m = p.prices.monthly ?? null;
+    const a = p.prices.annual ?? null;
+    const once = p.prices.once ?? null;
+    const eq = a != null && p.group === 'periodic' ? Math.round((a / 12) * 100) / 100 : p.group === 'annual-mini' && a != null ? Math.round((a / 12) * 100) / 100 : m;
+    const cycles = Object.keys(p.prices).join(' ');
+    const mobile = b.devices.platforms ?? '';
+    return { b, p, m, a, once, eq, cycles, mobile, gbCost: perGB(p.group === 'unlimited-time' ? once : m ?? eq, p.trafficGB) };
+  }),
+);
+---
+<div class="tool" id={`${idPrefix}-tool`} data-pricing-explorer data-max={maxRows}>
+  <form class="form-row" aria-label="机场套餐筛选器" onsubmit="return false">
+    <label>品牌
+      <select name="brand">
+        <option value="">全部品牌</option>
+        {brands.map((b) => <option value={b.slug}>{b.name}</option>)}
+      </select>
+    </label>
+    <label>套餐类型
+      <select name="group">
+        <option value="">全部类型</option>
+        {Object.entries(GROUP_LABEL).filter(([k]) => k !== 'other').map(([k, v]) => <option value={k} selected={k === initialGroup}>{v}</option>)}
+      </select>
+    </label>
+    <label>计费周期
+      <select name="cycle">
+        <option value="">不限</option>
+        <option value="monthly">可月付</option>
+        <option value="quarterly">可季付</option>
+        <option value="semiannual">可半年付</option>
+        <option value="annual">可年付</option>
+        <option value="once">一次性付费</option>
+      </select>
+    </label>
+    <label>月均预算上限（¥）
+      <input name="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="如 30" />
+    </label>
+    <label>最低流量（GB）
+      <input name="traffic" type="number" min="0" step="10" inputmode="numeric" placeholder="如 300" />
+    </label>
+    <label>设备 / 系统
+      <select name="device">
+        <option value="">不限</option>
+        <option value="Linux">支持 Linux</option>
+        <option value="路由">支持路由器 / 软路由</option>
+      </select>
+    </label>
+    <label>排序
+      <select name="sort">
+        <option value="order">编辑推荐顺序</option>
+        <option value="eq">月均成本从低到高</option>
+        <option value="traffic">流量从高到低</option>
+        <option value="gb">每 GB 成本从低到高</option>
+      </select>
+    </label>
+    <button type="reset" class="btn alt small">重置</button>
+  </form>
+  <p class="result" aria-live="polite">共 <b data-count>{rows.length}</b> 个套餐符合条件（共 {rows.length} 个）<span data-partial>{maxRows > 0 && maxRows < rows.length ? `，当前显示前 ${maxRows} 个` : ''}</span>。</p>
+  <div class="tbl-wrap">
+    <table data-rows>
+      <caption class="sr-only">机场加速器套餐价格总表</caption>
+      <thead>
+        <tr><th>品牌</th><th>套餐</th><th>类型</th><th class="num">流量</th><th class="num">月付</th><th class="num">季付</th><th class="num">半年付</th><th class="num">年付</th><th class="num">月均成本*</th><th class="num">每 GB**</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr hidden={maxRows > 0 && i >= maxRows} data-brand={r.b.slug} data-group={r.p.group} data-cycles={r.cycles} data-eq={r.eq ?? ''} data-traffic={r.p.trafficGB ?? ''} data-gb={r.gbCost ?? ''} data-order={i} data-device={r.mobile}>
+            <td><a href={`/brands/${r.b.slug}/`}>{r.b.name}</a></td>
+            <td>{r.p.name}</td>
+            <td>{GROUP_LABEL[r.p.group] ?? r.p.group}</td>
+            <td class="num">{r.p.trafficGB != null ? `${r.p.trafficGB} GB${r.p.trafficCycle === 'month' ? '/月' : r.p.trafficCycle === 'once' ? '' : ''}` : '按需'}</td>
+            <td class="num">{r.p.prices.monthly != null ? money(r.p.prices.monthly) : '—'}</td>
+            <td class="num">{r.p.prices.quarterly != null ? money(r.p.prices.quarterly) : '—'}</td>
+            <td class="num">{r.p.prices.semiannual != null ? money(r.p.prices.semiannual) : '—'}</td>
+            <td class="num">{r.p.prices.annual != null ? money(r.p.prices.annual) : r.once != null ? `${money(r.once)}（一次性）` : '—'}</td>
+            <td class="num">{r.p.group === 'unlimited-time' ? '不适用' : r.eq != null ? money(r.eq) : '—'}</td>
+            <td class="num">{r.gbCost != null ? `¥${r.gbCost.toFixed(3)}` : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {maxRows > 0 && maxRows < rows.length && <p><button type="button" class="btn alt" data-showall>显示全部 {rows.length} 个套餐</button> <a href="/pricing/">打开完整价格对比页 »</a></p>}
+  <p class="muted" style="font-size:13px">* 月均成本：周期套餐与年付小包按「年付总价 ÷ 12」折算（无年付价时取月付价），仅用于比较，不是可单独购买的价格。** 每 GB：周期套餐按月付价 ÷ 月流量；不限时流量包按一次性价格 ÷ 总流量；两种口径的流量有效期不同，不宜直接互比。数据来源：品牌资料库原值，未计优惠码。</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pricing-explorer]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const tbody = root.querySelector('tbody')!;
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+    const count = root.querySelector('[data-count]')!;
+    const partial = root.querySelector('[data-partial]');
+    const showBtn = root.querySelector<HTMLButtonElement>('[data-showall]');
+    let limit = Number(root.dataset.max || 0);
+    const num = (v: string | undefined) => (v === undefined || v === '' ? null : Number(v));
+    const apply = () => {
+      const f = new FormData(form);
+      const brand = String(f.get('brand') || '');
+      const group = String(f.get('group') || '');
+      const cycle = String(f.get('cycle') || '');
+      const device = String(f.get('device') || '');
+      const budget = num(String(f.get('budget') || ''));
+      const traffic = num(String(f.get('traffic') || ''));
+      const sort = String(f.get('sort') || 'order');
+      const okSet = new Set<HTMLTableRowElement>();
+      for (const tr of rows) {
+        const d = tr.dataset;
+        const eq = num(d.eq);
+        const tg = num(d.traffic);
+        let ok = true;
+        if (brand && d.brand !== brand) ok = false;
+        if (group && d.group !== group) ok = false;
+        if (cycle && !(d.cycles || '').split(' ').includes(cycle)) ok = false;
+        if (device && !(d.device || '').includes(device)) ok = false;
+        if (budget != null && (eq == null || d.group === 'unlimited-time' || eq > budget)) ok = false;
+        if (traffic != null && (tg == null || tg < traffic)) ok = false;
+        if (ok) okSet.add(tr);
+      }
+      const key = (tr: HTMLTableRowElement) => {
+        const d = tr.dataset;
+        if (sort === 'eq') return num(d.eq) ?? 1e9;
+        if (sort === 'traffic') return -(num(d.traffic) ?? 0);
+        if (sort === 'gb') return num(d.gb) ?? 1e9;
+        return Number(d.order);
+      };
+      const sorted = rows.slice().sort((a, b) => key(a) - key(b));
+      let shown = 0;
+      for (const tr of sorted) {
+        const ok = okSet.has(tr);
+        if (ok) shown++;
+        tr.hidden = !ok || (limit > 0 && shown > limit);
+        tbody.appendChild(tr);
+      }
+      count.textContent = String(shown);
+      if (partial) partial.textContent = limit > 0 && shown > limit ? '，当前显示前 ' + limit + ' 个' : '';
+      if (showBtn) showBtn.hidden = !(limit > 0 && shown > limit);
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    form.addEventListener('reset', () => setTimeout(apply, 0));
+    showBtn?.addEventListener('click', () => { limit = 0; apply(); });
+    // 默认筛选条件下服务端输出已是最终状态，仅在有预设类型时才初始化筛选
+    if (form.querySelector<HTMLSelectElement>('select[name=group]')!.value) apply();
+  });
+</script>

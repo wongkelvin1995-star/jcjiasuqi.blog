@@ -1,0 +1,978 @@
+{
+  "_note": "测速研究记录。数值逐项转录自站长提供的整理图与资料库 MD，未做任何修改；图片未显示的字段为 null（页面显示“未知”）。region 统计中的 avg/min/max 为图片原值，responded 为有读数节点数。",
+  "reports": [
+    {
+      "slug": "lingdongyun-evening-peak-2026-11-29",
+      "brand": "lingdongyun",
+      "title": "灵动云晚间核心高峰节点延迟研究（20:00–21:00）",
+      "date": "2026-11-29",
+      "dateText": "2026-11-29",
+      "timeWindow": "20:00–21:00",
+      "period": "晚间网络核心高峰期",
+      "location": "中国（图片未标注具体省市）",
+      "carrier": null,
+      "device": null,
+      "software": "灵动云官方客户端（节点延迟测试）",
+      "protocol": "Shadowsocks（品牌资料）",
+      "metric": "客户端节点延迟（ms）",
+      "imageSource": "站长提供（灵动云官方客户端截图整理图）",
+      "image": {
+        "file": "lingdongyun-node-latency-2026-11-29-evening.webp",
+        "original": "data-source/speedtests/lingdongyun.png",
+        "width": 1919,
+        "height": 2048,
+        "alt": "灵动云机场加速器 60 个节点客户端延迟整理图，2026-11-29 北京时间 20:00–21:00，新加坡平均 11.7ms、香港 27.1ms、台湾 36.6ms、日本 48.8ms、美国 99.5ms",
+        "displayWidth": 900,
+        "displayHeight": 961,
+        "fullFile": "lingdongyun-node-latency-2026-11-29-evening-full.webp"
+      },
+      "summary": {
+        "total": 60,
+        "responded": 60,
+        "timeouts": 0,
+        "responseRate": 100,
+        "avg": 41.8,
+        "min": 10,
+        "max": 103
+      },
+      "aux": null,
+      "regions": [
+        {
+          "name": "新加坡",
+          "count": 10,
+          "responded": 10,
+          "avg": 11.7,
+          "min": 10,
+          "max": 18
+        },
+        {
+          "name": "香港",
+          "count": 20,
+          "responded": 20,
+          "avg": 27.1,
+          "min": 26,
+          "max": 29
+        },
+        {
+          "name": "台湾",
+          "count": 10,
+          "responded": 10,
+          "avg": 36.6,
+          "min": 34,
+          "max": 39
+        },
+        {
+          "name": "日本",
+          "count": 10,
+          "responded": 10,
+          "avg": 48.8,
+          "min": 46,
+          "max": 52
+        },
+        {
+          "name": "美国",
+          "count": 10,
+          "responded": 10,
+          "avg": 99.5,
+          "min": 96,
+          "max": 103
+        }
+      ],
+      "nodes": {
+        "新加坡": [
+          [
+            "新加坡1",
+            11
+          ],
+          [
+            "新加坡2",
+            11
+          ],
+          [
+            "新加坡3",
+            11
+          ],
+          [
+            "新加坡4",
+            10
+          ],
+          [
+            "新加坡5",
+            11
+          ],
+          [
+            "新加坡6",
+            11
+          ],
+          [
+            "新加坡7",
+            11
+          ],
+          [
+            "新加坡8",
+            12
+          ],
+          [
+            "新加坡9",
+            11
+          ],
+          [
+            "新加坡10",
+            18
+          ]
+        ],
+        "香港": [
+          [
+            "香港01",
+            26
+          ],
+          [
+            "香港02",
+            26
+          ],
+          [
+            "香港03",
+            27
+          ],
+          [
+            "香港04",
+            26
+          ],
+          [
+            "香港05",
+            27
+          ],
+          [
+            "香港06",
+            29
+          ],
+          [
+            "香港07",
+            27
+          ],
+          [
+            "香港08",
+            28
+          ],
+          [
+            "香港09",
+            26
+          ],
+          [
+            "香港10",
+            27
+          ],
+          [
+            "香港11",
+            26
+          ],
+          [
+            "香港12",
+            29
+          ],
+          [
+            "香港13",
+            27
+          ],
+          [
+            "香港14",
+            27
+          ],
+          [
+            "香港15",
+            27
+          ],
+          [
+            "香港16",
+            27
+          ],
+          [
+            "香港17",
+            28
+          ],
+          [
+            "香港18",
+            28
+          ],
+          [
+            "香港19",
+            28
+          ],
+          [
+            "香港20",
+            26
+          ]
+        ],
+        "台湾": [
+          [
+            "台湾1",
+            34
+          ],
+          [
+            "台湾2",
+            38
+          ],
+          [
+            "台湾3",
+            35
+          ],
+          [
+            "台湾4",
+            34
+          ],
+          [
+            "台湾5",
+            39
+          ],
+          [
+            "台湾6",
+            35
+          ],
+          [
+            "台湾7",
+            37
+          ],
+          [
+            "台湾8",
+            38
+          ],
+          [
+            "台湾9",
+            37
+          ],
+          [
+            "台湾10",
+            39
+          ]
+        ],
+        "日本": [
+          [
+            "日本1",
+            51
+          ],
+          [
+            "日本2",
+            46
+          ],
+          [
+            "日本3",
+            48
+          ],
+          [
+            "日本4",
+            47
+          ],
+          [
+            "日本5",
+            51
+          ],
+          [
+            "日本6",
+            52
+          ],
+          [
+            "日本7",
+            49
+          ],
+          [
+            "日本8",
+            47
+          ],
+          [
+            "日本9",
+            46
+          ],
+          [
+            "日本10",
+            51
+          ]
+        ],
+        "美国": [
+          [
+            "美国1",
+            100
+          ],
+          [
+            "美国2",
+            98
+          ],
+          [
+            "美国3",
+            100
+          ],
+          [
+            "美国4",
+            101
+          ],
+          [
+            "美国5",
+            98
+          ],
+          [
+            "美国6",
+            100
+          ],
+          [
+            "美国7",
+            103
+          ],
+          [
+            "美国8",
+            100
+          ],
+          [
+            "美国9",
+            96
+          ],
+          [
+            "美国10",
+            99
+          ]
+        ]
+      },
+      "timeoutNodes": [],
+      "lowNodes": [],
+      "highNodes": [],
+      "statNote": "已去除重复截图、自动选择、故障转移和 DIRECT，只统计可读延迟的实际节点。",
+      "download": null,
+      "upload": null,
+      "jitter": null,
+      "loss": null,
+      "samples": "单次截图，每节点 1 个读数",
+      "limitations": [
+        "仅为客户端节点延迟，不含下载/上传速度、抖动与丢包率",
+        "单一时段单次截图，不代表长期在线率",
+        "未提供未使用加速服务时的直连基准，不能计算加速提升比例",
+        "测试地点、运营商与设备未标注"
+      ]
+    },
+    {
+      "slug": "flyv-pre-peak-1700",
+      "brand": "flyv",
+      "title": "飞V 傍晚预高峰节点延迟研究（17:00–18:00）",
+      "date": "2026-12-02",
+      "dateText": "2026-11-30 至 2026-12-02 之间（资料库未给出具体日期）",
+      "timeWindow": "17:00–18:00",
+      "period": "傍晚网络预高峰期 / 晚间高峰启动期",
+      "location": "中国（图片未标注具体省市）",
+      "carrier": null,
+      "device": null,
+      "software": null,
+      "protocol": "Shadowsocks（品牌资料）",
+      "metric": "客户端节点延迟（ms）",
+      "imageSource": "站长提供（原套餐测试截图整理图）",
+      "image": {
+        "file": "flyv-node-latency-2026-12-pre-peak.webp",
+        "original": "data-source/speedtests/flyv.png",
+        "width": 1357,
+        "height": 2048,
+        "alt": "飞V（FLYV）机场加速器 60 个节点延迟整理图，北京时间 17:00–18:00，59 个响应、美国04 超时，新加坡平均 11.3ms、香港 25.4ms、美国 99.7ms",
+        "displayWidth": 900,
+        "displayHeight": 1358,
+        "fullFile": "flyv-node-latency-2026-12-pre-peak-full.webp"
+      },
+      "summary": {
+        "total": 60,
+        "responded": 59,
+        "timeouts": 1,
+        "responseRate": 98.3,
+        "avg": 39.6,
+        "min": 9,
+        "max": 104
+      },
+      "aux": {
+        "自动选择": 49,
+        "故障转移": 49,
+        "DIRECT": 13
+      },
+      "regions": [
+        {
+          "name": "新加坡",
+          "count": 10,
+          "responded": 10,
+          "avg": 11.3,
+          "min": 9,
+          "max": 15
+        },
+        {
+          "name": "香港",
+          "count": 20,
+          "responded": 20,
+          "avg": 25.4,
+          "min": 23,
+          "max": 34
+        },
+        {
+          "name": "台湾",
+          "count": 10,
+          "responded": 10,
+          "avg": 35.3,
+          "min": 31,
+          "max": 38
+        },
+        {
+          "name": "日本",
+          "count": 10,
+          "responded": 10,
+          "avg": 46.8,
+          "min": 45,
+          "max": 52
+        },
+        {
+          "name": "美国",
+          "count": 10,
+          "responded": 9,
+          "avg": 99.7,
+          "min": 97,
+          "max": 104
+        }
+      ],
+      "nodes": null,
+      "timeoutNodes": [
+        "美国04"
+      ],
+      "lowNodes": [
+        [
+          "新加坡07",
+          9
+        ],
+        [
+          "新加坡08",
+          9
+        ],
+        [
+          "新加坡04",
+          10
+        ],
+        [
+          "新加坡09",
+          10
+        ],
+        [
+          "新加坡03",
+          11
+        ],
+        [
+          "新加坡05",
+          11
+        ]
+      ],
+      "highNodes": [
+        [
+          "美国05",
+          104
+        ],
+        [
+          "美国08",
+          103
+        ],
+        [
+          "美国09",
+          101
+        ],
+        [
+          "美国06",
+          100
+        ],
+        [
+          "美国07",
+          99
+        ]
+      ],
+      "statNote": "平均延迟仅统计可读响应节点（不含超时）；自动选择、故障转移、DIRECT 不计入地区独立节点统计。",
+      "download": null,
+      "upload": null,
+      "jitter": null,
+      "loss": null,
+      "samples": "单次截图，每节点 1 个读数",
+      "limitations": [
+        "仅为客户端节点延迟",
+        "具体测试日期未注明，只知在 2026-11-30 至 2026-12-02 之间",
+        "未提供直连基准",
+        "测试地点、运营商与设备未标注"
+      ]
+    },
+    {
+      "slug": "twilight-late-night-0100",
+      "brand": "twilight",
+      "title": "暮光加速凌晨低峰节点延迟研究（01:00–02:00）",
+      "date": "2026-12-02",
+      "dateText": "2026-11-30 至 2026-12-02 之间（资料库未给出具体日期）",
+      "timeWindow": "01:00–02:00",
+      "period": "凌晨网络低峰期 / 深度低峰期",
+      "location": "中国（图片未标注具体省市）",
+      "carrier": null,
+      "device": null,
+      "software": null,
+      "protocol": "VLESS（品牌资料）",
+      "metric": "客户端节点延迟（ms）",
+      "imageSource": "站长提供（原套餐真实测试整理图）",
+      "image": {
+        "file": "twilight-node-latency-2026-12-late-night.webp",
+        "original": "data-source/speedtests/twilight.png",
+        "width": 1358,
+        "height": 2048,
+        "alt": "暮光加速机场加速器 60 个节点延迟整理图，北京时间 01:00–02:00，全部响应，日本平均 44.5ms、台湾 61.2ms、香港 70.8ms、新加坡 80.4ms、美国 103.1ms",
+        "displayWidth": 900,
+        "displayHeight": 1357,
+        "fullFile": "twilight-node-latency-2026-12-late-night-full.webp"
+      },
+      "summary": {
+        "total": 60,
+        "responded": 60,
+        "timeouts": 0,
+        "responseRate": 100,
+        "avg": 71.8,
+        "min": 42,
+        "max": 110
+      },
+      "aux": {
+        "自动选择": 79,
+        "故障转移": 79,
+        "DIRECT": 6
+      },
+      "regions": [
+        {
+          "name": "日本",
+          "count": 10,
+          "responded": 10,
+          "avg": 44.5,
+          "min": 42,
+          "max": 50
+        },
+        {
+          "name": "台湾",
+          "count": 10,
+          "responded": 10,
+          "avg": 61.2,
+          "min": 59,
+          "max": 63
+        },
+        {
+          "name": "香港",
+          "count": 20,
+          "responded": 20,
+          "avg": 70.8,
+          "min": 68,
+          "max": 87
+        },
+        {
+          "name": "新加坡",
+          "count": 10,
+          "responded": 10,
+          "avg": 80.4,
+          "min": 77,
+          "max": 85
+        },
+        {
+          "name": "美国",
+          "count": 10,
+          "responded": 10,
+          "avg": 103.1,
+          "min": 97,
+          "max": 110
+        }
+      ],
+      "nodes": null,
+      "timeoutNodes": [],
+      "lowNodes": [
+        [
+          "日本01",
+          42
+        ],
+        [
+          "日本06",
+          42
+        ],
+        [
+          "日本08",
+          42
+        ],
+        [
+          "日本09",
+          42
+        ],
+        [
+          "日本04",
+          45
+        ],
+        [
+          "日本05",
+          45
+        ],
+        [
+          "日本07",
+          45
+        ],
+        [
+          "日本02",
+          46
+        ]
+      ],
+      "highNodes": [
+        [
+          "美国03",
+          110
+        ],
+        [
+          "美国07",
+          107
+        ],
+        [
+          "美国10",
+          105
+        ],
+        [
+          "美国04",
+          104
+        ],
+        [
+          "美国08",
+          104
+        ]
+      ],
+      "statNote": "平均延迟仅统计有读数的节点；辅助策略不计入统计。",
+      "download": null,
+      "upload": null,
+      "jitter": null,
+      "loss": null,
+      "samples": "单次截图，每节点 1 个读数",
+      "limitations": [
+        "凌晨低峰期数据，不能代表晚高峰表现",
+        "仅为客户端节点延迟",
+        "具体测试日期未注明",
+        "未提供直连基准"
+      ]
+    },
+    {
+      "slug": "laddercloud-afternoon-1400",
+      "brand": "laddercloud",
+      "title": "梯子云下午办公时段节点延迟研究（14:00–15:00）",
+      "date": "2026-12-02",
+      "dateText": "2026-11-30 至 2026-12-02 之间（资料库未给出具体日期）",
+      "timeWindow": "14:00–15:00",
+      "period": "下午办公网络平稳期 / 下午网络活跃期",
+      "location": "中国（图片未标注具体省市）",
+      "carrier": null,
+      "device": null,
+      "software": null,
+      "protocol": "VLESS（品牌资料）",
+      "metric": "客户端节点延迟（ms）",
+      "imageSource": "站长提供（原套餐节点测试整理图）",
+      "image": {
+        "file": "laddercloud-node-latency-2026-12-afternoon.webp",
+        "original": "data-source/speedtests/laddercloud.png",
+        "width": 1365,
+        "height": 2048,
+        "alt": "梯子云机场加速器节点延迟整理图，北京时间 14:00–15:00，可识别 49 个节点、48 个响应，台湾平均 60.1ms，日本01 超时，香港04 与香港20 超过 200ms",
+        "displayWidth": 900,
+        "displayHeight": 1350,
+        "fullFile": "laddercloud-node-latency-2026-12-afternoon-full.webp"
+      },
+      "summary": {
+        "total": 49,
+        "responded": 48,
+        "timeouts": 1,
+        "responseRate": 98,
+        "avg": 81.8,
+        "min": 57,
+        "max": 207
+      },
+      "aux": null,
+      "regions": [
+        {
+          "name": "台湾",
+          "count": 10,
+          "responded": 10,
+          "avg": 60.1,
+          "min": 57,
+          "max": 66
+        },
+        {
+          "name": "新加坡",
+          "count": 8,
+          "responded": 8,
+          "avg": 78.9,
+          "min": 75,
+          "max": 82
+        },
+        {
+          "name": "香港",
+          "count": 20,
+          "responded": 20,
+          "avg": 84.8,
+          "min": 68,
+          "max": 207
+        },
+        {
+          "name": "美国",
+          "count": 10,
+          "responded": 10,
+          "avg": 100,
+          "min": 97,
+          "max": 105
+        },
+        {
+          "name": "日本",
+          "count": 1,
+          "responded": 0,
+          "avg": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "nodes": null,
+      "timeoutNodes": [
+        "日本01"
+      ],
+      "abnormalNodes": [
+        [
+          "香港04",
+          203
+        ],
+        [
+          "香港20",
+          207
+        ]
+      ],
+      "lowNodes": [
+        [
+          "台湾09",
+          57
+        ],
+        [
+          "台湾01",
+          58
+        ],
+        [
+          "台湾08",
+          58
+        ],
+        [
+          "台湾04",
+          59
+        ],
+        [
+          "台湾05",
+          59
+        ],
+        [
+          "台湾07",
+          59
+        ]
+      ],
+      "highNodes": [
+        [
+          "香港20",
+          207
+        ],
+        [
+          "香港04",
+          203
+        ]
+      ],
+      "statNote": "仅统计截图中名称及结果可识别的独立节点（未展示的新加坡01、06 不计入）。",
+      "download": null,
+      "upload": null,
+      "jitter": null,
+      "loss": null,
+      "samples": "单次截图，每节点 1 个读数",
+      "limitations": [
+        "截图未完整展示全部节点",
+        "日本只出现 1 个节点且超时，无法评价日本地区",
+        "仅为客户端节点延迟",
+        "具体测试日期未注明",
+        "未提供直连基准"
+      ]
+    },
+    {
+      "slug": "invisible-morning-0700",
+      "brand": "invisible",
+      "title": "隐形人早间通勤时段节点延迟研究（07:00–08:00）",
+      "date": "2026-12-02",
+      "dateText": "2026-11-30 至 2026-12-02 之间（资料库未给出具体日期）",
+      "timeWindow": "07:00–08:00",
+      "period": "早间网络上升期 / 早间通勤高峰期",
+      "location": "中国（图片未标注具体省市）",
+      "carrier": null,
+      "device": null,
+      "software": null,
+      "protocol": "VLESS",
+      "metric": "客户端节点延迟（ms）",
+      "imageSource": "站长提供（原套餐节点测试整理图）",
+      "image": {
+        "file": "invisible-node-latency-2026-12-morning.webp",
+        "original": "data-source/speedtests/invisible.png",
+        "width": 1362,
+        "height": 2048,
+        "alt": "隐形人机场加速器 60 个节点延迟整理图，北京时间 07:00–08:00，57 个响应、3 个超时，日本平均 54.1ms、香港 66.0ms、台湾 70.1ms、新加坡 73.4ms、美国 110.6ms",
+        "displayWidth": 900,
+        "displayHeight": 1353,
+        "fullFile": "invisible-node-latency-2026-12-morning-full.webp"
+      },
+      "summary": {
+        "total": 60,
+        "responded": 57,
+        "timeouts": 3,
+        "responseRate": 95,
+        "avg": 74,
+        "min": 53,
+        "max": 114
+      },
+      "aux": {
+        "自动选择": 71,
+        "故障转移": 71,
+        "DIRECT": 7
+      },
+      "regions": [
+        {
+          "name": "日本",
+          "count": 10,
+          "responded": 8,
+          "avg": 54.1,
+          "min": 53,
+          "max": 55
+        },
+        {
+          "name": "香港",
+          "count": 20,
+          "responded": 20,
+          "avg": 66,
+          "min": 65,
+          "max": 68
+        },
+        {
+          "name": "台湾",
+          "count": 10,
+          "responded": 10,
+          "avg": 70.1,
+          "min": 67,
+          "max": 78
+        },
+        {
+          "name": "新加坡",
+          "count": 10,
+          "responded": 9,
+          "avg": 73.4,
+          "min": 72,
+          "max": 75
+        },
+        {
+          "name": "美国",
+          "count": 10,
+          "responded": 10,
+          "avg": 110.6,
+          "min": 109,
+          "max": 114
+        }
+      ],
+      "nodes": null,
+      "timeoutNodes": [
+        "日本04",
+        "日本05",
+        "新加坡08"
+      ],
+      "lowNodes": [],
+      "highNodes": [],
+      "statNote": "平均延迟仅统计有读数节点；超时节点未计入均值；节点名称带 IEPL 字样不代表独立核验过的线路类型。",
+      "download": null,
+      "upload": null,
+      "jitter": null,
+      "loss": null,
+      "samples": "单次截图，每节点 1 个读数",
+      "limitations": [
+        "仅为客户端节点延迟",
+        "3 个节点超时，原因未知",
+        "具体测试日期未注明",
+        "未提供直连基准"
+      ]
+    },
+    {
+      "slug": "flycat-midday-1100",
+      "brand": "flycat",
+      "title": "飞猫云午间时段测试套餐节点延迟研究（11:00–12:00）",
+      "date": "2026-12-02",
+      "dateText": "2026-11-30 至 2026-12-02 之间（资料库未给出具体日期）",
+      "timeWindow": "11:00–12:00",
+      "period": "午前网络活跃期 / 午间网络高峰期",
+      "location": "中国（资料未标注具体省市）",
+      "carrier": null,
+      "device": null,
+      "software": null,
+      "protocol": "VLESS",
+      "metric": "客户端节点延迟（ms）",
+      "imageSource": "资料库 MD 文字记录（本批资料未附原图）",
+      "image": null,
+      "summary": {
+        "total": 19,
+        "responded": 18,
+        "timeouts": 1,
+        "responseRate": 94.7,
+        "avg": 73.1,
+        "min": 43,
+        "max": 102
+      },
+      "aux": null,
+      "regions": [
+        {
+          "name": "日本",
+          "count": 5,
+          "responded": 4,
+          "avg": 44,
+          "min": 43,
+          "max": 46
+        },
+        {
+          "name": "台湾",
+          "count": 3,
+          "responded": 3,
+          "avg": 57.3,
+          "min": 57,
+          "max": 58
+        },
+        {
+          "name": "香港",
+          "count": 1,
+          "responded": 1,
+          "avg": 70,
+          "min": 70,
+          "max": 70
+        },
+        {
+          "name": "新加坡",
+          "count": 5,
+          "responded": 5,
+          "avg": 79.6,
+          "min": 77,
+          "max": 81
+        },
+        {
+          "name": "美国",
+          "count": 5,
+          "responded": 5,
+          "avg": 99.8,
+          "min": 98,
+          "max": 102
+        }
+      ],
+      "nodes": null,
+      "timeoutNodes": [
+        "日本高级-IEPL03"
+      ],
+      "lowNodes": [],
+      "highNodes": [],
+      "statNote": "本次为测试套餐的 19 个节点样本，飞猫云资料库记录的全部节点为 63 个。",
+      "download": null,
+      "upload": null,
+      "jitter": null,
+      "loss": null,
+      "samples": "单次测试，每节点 1 个读数",
+      "limitations": [
+        "本批资料未提供原图，只能引用资料库文字",
+        "样本仅 19 个节点，不代表全部 63 个节点",
+        "香港仅 1 个节点",
+        "未提供直连基准"
+      ]
+    }
+  ]
+}

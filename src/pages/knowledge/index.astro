@@ -1,0 +1,47 @@
+﻿---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Panel from '../../components/Panel.astro';
+import CopyText from '../../components/CopyText.astro';
+import { KNOWLEDGE_CATEGORIES } from '../../lib/site';
+const all = (await getCollection('knowledge')).sort((a, b) => a.data.category - b.data.category || a.data.order - b.data.order);
+const articles = await getCollection('articles');
+const GLOSSARY: [string, string, string][] = [
+  ['机场', '提供代理节点订阅的服务商的俗称，用户购买套餐后通过客户端或订阅连接多地区节点。', '/knowledge/airport-accelerator/'],
+  ['节点', '可供连接的代理服务器入口，通常以地区命名，如香港01、日本05。', '/knowledge/nodes/'],
+  ['订阅链接', '包含节点配置的地址，可导入 Clash 等客户端；属于账号敏感信息，不应外传。', '/clients/'],
+  ['倍率', '节点流量计费系数，1x 表示用 1 GB 计 1 GB，2x 则计 2 GB。', '/knowledge/nodes/'],
+  ['中转', '用户流量先到国内入口服务器再转发至境外出口的方式。', '/network/'],
+  ['IEPL / IPLC', '国际以太网专线 / 国际私有租用电路，品牌常用于宣称专线质量；本站无法独立核验。', '/network/'],
+  ['BGP', '边界网关协议，"BGP 入口"通常指多运营商智能接入。', '/network/'],
+  ['延迟', '数据往返所需时间（ms），反映响应快慢，不等于下载速度。', '/knowledge/speedtest-metrics/'],
+  ['抖动', '多次延迟测量之间的波动幅度，影响语音和视频通话。', '/knowledge/speedtest-metrics/'],
+  ['丢包率', '发送的数据包中未到达的比例，会拖慢传输与实时应用。', '/knowledge/speedtest-metrics/'],
+  ['出口 IP', '访问目标网站时显示的境外 IP，决定地区识别与部分服务可用性。', '/knowledge/nodes/'],
+  ['年付折月', '年付总价 ÷ 12 的折算值，不是可单独购买的月付价格。', '/articles/monthly-vs-annual/'],
+];
+---
+<BaseLayout title="网络加速器知识百科｜机场加速器技术、线路与测速知识" description="机场加速器与网络加速技术百科，按加速器基础、机场加速器、代理与VPN、网络线路、节点、测速指标、客户端兼容性、消费者选购八大分类整理原创知识与术语表。" path="/knowledge/" crumbs={[{ label: '技术百科' }]}>
+  <div class="hero">
+    <h1>机场加速器与网络加速技术百科</h1>
+    <CopyText k="knowledgeIntro" fallback="按八大知识分类整理的机场加速器与网络加速技术原创知识。" />
+  </div>
+  {Object.entries(KNOWLEDGE_CATEGORIES).map(([n, label]) => {
+    const list = all.filter((k) => k.data.category === Number(n));
+    return (
+      <Panel title={`分类${'一二三四五六七八'[Number(n) - 1]}：${label}`}>
+        {list.length ? (
+          <ul class="post-list">{list.map((k) => <li><h3><a href={k.data.permalink}>{k.data.title}</a></h3><p>{k.data.excerpt}</p></li>)}</ul>
+        ) : <p>本分类知识可参考相关原创文章。</p>}
+        {Number(n) === 6 && <p style="font-size:14px">相关文章：<a href="/articles/read-speedtest/">机场加速器测速怎么看</a> · <a href="/articles/why-speedtest-varies/">测速结果为何变化</a></p>}
+      </Panel>
+    );
+  })}
+  <Panel title="机场加速器常用术语表">
+    <div class="tbl-wrap narrow"><table>
+      <thead><tr><th>术语</th><th>解释</th><th>详细阅读</th></tr></thead>
+      <tbody>{GLOSSARY.map(([t, e, h]) => <tr><th scope="row">{t}</th><td>{e}</td><td><a href={h}>查看</a></td></tr>)}</tbody>
+    </table></div>
+    <p style="font-size:14px">另有 {articles.length} 篇原创文章可在<a href="/articles/">文章目录</a>查阅。</p>
+  </Panel>
+</BaseLayout>

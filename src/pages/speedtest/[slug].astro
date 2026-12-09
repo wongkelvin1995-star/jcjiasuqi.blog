@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpeedReport from '../../components/SpeedReport.astro';
+import { reports, getBrand, type Report } from '../../lib/data';
+import { abs } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('speedtests');
+  return reports.map((r) => ({ params: { slug: r.slug }, props: { report: r, note: notes.find((n) => n.data.report === r.slug) ?? null } }));
+}
+const { report: r, note } = Astro.props as { report: Report; note: any };
+const brand = getBrand(r.brand)!;
+const rendered = note ? await render(note) : null;
+const Content = rendered?.Content;
+const path = `/speedtest/${r.slug}/`;
+const description = note?.data.description ?? `${brand.name}机场加速器 ${r.timeWindow} 时段 ${r.summary.total} 个节点客户端延迟研究：平均 ${r.summary.avg} ms，响应率 ${r.summary.responseRate}%，含测试条件、地区对比与测试局限说明。`;
+const others = reports.filter((x) => x.slug !== r.slug);
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: r.title, description, inLanguage: 'zh-CN', url: abs(path), mainEntityOfPage: abs(path),
+  datePublished: '2026-12-08', dateModified: '2026-12-08', author: { '@type': 'Person', name: '啊南', url: abs('/author/anan/') },
+  publisher: { '@type': 'Organization', name: '机场加速器', url: abs('/') },
+  ...(r.image ? { image: { '@type': 'ImageObject', url: abs(`/images/speedtests/${r.image.file}`), caption: r.image.alt } } : {}),
+}];
+---
+<BaseLayout title={`${r.title}｜机场加速器测速`} description={description} path={path} crumbs={[{ href: '/speedtest/', label: '测速研究' }, { label: `${brand.name} ${r.timeWindow}` }]} jsonld={jsonld} ogType="article" image={r.image ? `/images/speedtests/${r.image.file}` : undefined} published="2026-12-08" updated="2026-12-08">
+  <article class="panel">
+    <div class="panel-b prose">
+      <h1>{r.title}</h1>
+      <p class="article-meta"><span>品牌：<a href={`/brands/${brand.slug}/`}>{brand.name}</a></span><span>测试：{r.dateText} {r.timeWindow}</span><span>解说：<a href="/author/anan/">啊南</a></span></p>
+      <p class="notice">本报告解读站长提供的节点延迟整理图（非测速软件原始界面），本站未独立复测。数值逐项转录、未作修改；未提供的字段标注为"未知"。单次截图不能代表长期稳定性，也不能计算加速提升比例。</p>
+      <SpeedReport report={r} headingLevel={2} />
+      {Content ? <><h2 style="border:0">原创研究解说</h2><Content /></> : <p>研究解说整理中。</p>}
+      <hr />
+      <p style="font-size:14px">相关：<a href={`/brands/${brand.slug}/`}>{brand.name}品牌研究</a> · <a href="/knowledge/speedtest-metrics/">测速指标详解</a> · <a href="/articles/verify-acceleration-effect/">如何判断实际加速效果</a></p>
+      <h2>其他测速研究</h2>
+      <ul>{others.map((o) => <li><a href={`/speedtest/${o.slug}/`}>{o.title}</a></li>)}</ul>
+    </div>
+  </article>
+</BaseLayout>

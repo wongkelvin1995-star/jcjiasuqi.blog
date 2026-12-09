@@ -1,0 +1,12 @@
+---
+interface Props { title: string; id?: string; no?: string; more?: { href: string; label: string }; level?: 2 | 3 }
+const { title, id, no, more, level = 2 } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
+---
+<section class="panel" id={id}>
+  <div class="panel-h">
+    <H>{no && <span class="mod-no">{no}</span>}{title}</H>
+    {more && <a class="more" href={more.href}>{more.label} »</a>}
+  </div>
+  <div class="panel-b"><slot /></div>
+</section>

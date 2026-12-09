@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import Calculators from '../components/Calculators.astro';
+import { brands, money, perGB } from '../lib/data';
+const big = brands.flatMap((b) => b.plans.filter((p) => p.group === 'periodic' && (p.trafficGB ?? 0) >= 700).map((p) => ({ b, p }))).sort((x, y) => (y.p.trafficGB ?? 0) - (x.p.trafficGB ?? 0));
+const packs = brands.flatMap((b) => b.plans.filter((p) => p.group === 'unlimited-time').map((p) => ({ b, p }))).sort((x, y) => (y.p.trafficGB ?? 0) - (x.p.trafficGB ?? 0)).slice(0, 15);
+---
+<BaseLayout title="大流量机场加速器｜每月 700 GB 以上套餐与流量成本研究" description="大流量机场加速器研究：整理资料库中每月 700 GB 以上的周期套餐与大容量不限时流量包，比较月付、年付与每 GB 成本，说明流量重置规则与实际用量匹配的重要性。" path="/traffic/" crumbs={[{ href: '/pricing/', label: '价格对比' }, { label: '大流量机场加速器' }]}>
+  <div class="hero">
+    <h1>大流量机场加速器研究</h1>
+    <CopyText k="trafficIntro" fallback="整理资料库中的大流量机场加速器套餐。" />
+  </div>
+  <Panel title="每月 700 GB 及以上周期套餐">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>品牌</th><th>套餐</th><th class="num">月流量</th><th class="num">月付</th><th class="num">年付</th><th class="num">月付每 GB</th><th class="num">年付每 GB</th></tr></thead>
+      <tbody>{big.map(({ b, p }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.trafficGB} GB</td><td class="num">{money(p.prices.monthly)}</td><td class="num">{p.prices.annual != null ? money(p.prices.annual) : '—'}</td><td class="num">{perGB(p.prices.monthly, p.trafficGB) != null ? `¥${perGB(p.prices.monthly, p.trafficGB)!.toFixed(3)}` : '—'}</td><td class="num">{p.prices.annual != null ? `¥${(p.prices.annual / (p.trafficGB! * 12)).toFixed(3)}` : '—'}</td></tr>)}</tbody>
+    </table></div>
+    <p class="muted" style="font-size:13px">年付每 GB = 年付总价 ÷（月流量 × 12），假设每月流量全部用完；未用完的流量通常不结转。</p>
+  </Panel>
+  <Panel title="大容量不限时流量包">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>品牌</th><th>流量包</th><th class="num">总流量</th><th class="num">价格</th><th class="num">每 GB</th><th>说明</th></tr></thead>
+      <tbody>{packs.map(({ b, p }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.trafficGB} GB</td><td class="num">{money(p.prices.once)}</td><td class="num">¥{perGB(p.prices.once, p.trafficGB)?.toFixed(3)}</td><td>{[p.note, p.deviceLimit ? `限 ${p.deviceLimit} 台设备` : null].filter(Boolean).join('；') || '—'}</td></tr>)}</tbody>
+    </table></div>
+  </Panel>
+  <Panel title="流量成本计算"><Calculators only={['pergb']} /><p style="font-size:14px">延伸阅读：<a href="/articles/high-traffic-choice/">大流量机场加速器怎么选</a></p></Panel>
+</BaseLayout>

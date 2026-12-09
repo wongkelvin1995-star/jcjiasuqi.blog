@@ -1,0 +1,21 @@
+---
+import StaticPage from '../components/StaticPage.astro';
+import { BRAND_SOURCE } from '../lib/data';
+const LOG = [
+  { date: '2026-12-08', item: '网站上线：导入 20 个品牌资料（资料库 2026-12-08 版）、6 份测速记录、25 篇原创文章、11 个百科专题与 35 条 FAQ。' },
+  { date: '2026-12-08', item: '数据核对：唯兔云资料中“65 个节点”与品牌方测速图 63 个节点不一致，品牌页同时列出两者；飞猫云测速仅为 19 个节点的测试套餐样本，已在报告中注明。' },
+];
+---
+<StaticPage title="资料纠错及更新记录｜机场加速器" h1="资料纠错及更新" description="机场加速器资料纠错与更新机制：读者如何反馈价格、节点、测速等资料错误，本站的核查与修正流程，以及公开的更新记录。" path="/corrections/" crumb="资料纠错">
+  <h2>如何反馈错误</h2>
+  <p>如果发现价格、流量、节点、退款条款或测速数据与品牌官方信息不符，请通过<a href="/contact/">联系页面</a>反馈，注明页面地址、错误内容与可核查的来源（如品牌结算页截图，请先遮盖账号等个人信息）。</p>
+  <h2>处理流程</h2>
+  <ol>
+    <li>核对原始资料库与反馈来源；</li>
+    <li>确认错误后更新资料库并重新导入，所有引用该数据的页面同步更新；</li>
+    <li>在下方记录更新日期与内容；页面"更新日期"只在内容实质变化时修改。</li>
+  </ol>
+  <h2>更新记录</h2>
+  <p>当前品牌资料版本：{BRAND_SOURCE.updated}。</p>
+  <div class="tbl-wrap narrow"><table><thead><tr><th>日期</th><th>内容</th></tr></thead><tbody>{LOG.map((l) => <tr><td>{l.date}</td><td>{l.item}</td></tr>)}</tbody></table></div>
+</StaticPage>

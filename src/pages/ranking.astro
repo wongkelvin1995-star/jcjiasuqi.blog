@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import { brands, reportsForBrand, minMonthly, maxMonthlyTraffic, money, gbText, BRAND_SOURCE } from '../lib/data';
+import { abs } from '../lib/site';
+const AARI = [
+  ['网络连接稳定性', '25%', '至少 7 天、每天覆盖早中晚及晚高峰的多时段连接记录，统计响应率与超时率', '暂无（现有资料为单次截图）'],
+  ['节点速度与响应表现', '25%', '同地点、同设备、同目标服务器的延迟与下载/上传测速，含直连基准', '部分品牌有单次延迟记录，无速度基准'],
+  ['套餐价格与性价比', '20%', '资料库价格原值、每 GB 成本、长周期折扣、优惠码条件', '已具备'],
+  ['网络线路与节点质量', '15%', '线路类型可核验证据、节点地区与数量、倍率', '仅有品牌说明，未独立核验'],
+  ['设备与客户端兼容性', '10%', '官方客户端平台、第三方订阅条件、设备数限制', '已具备（品牌说明）'],
+  ['客服及售后条件', '5%', '客服渠道、响应时效、退款条款原文', '已具备（品牌说明）'],
+];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '机场加速器编辑推荐顺序', url: abs('/ranking/'), numberOfItems: brands.length,
+  itemListElement: brands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: abs(`/brands/${b.slug}/`) })) }];
+---
+<BaseLayout title="机场加速器排行榜｜编辑推荐顺序与评价依据说明" description="机场加速器排行榜说明页：公开本站编辑推荐顺序的来源、AARI 机场加速器综合研究指数的六个评价维度与证据要求，以及为何在证据不足时不计算综合评分。" path="/ranking/" crumbs={[{ label: '排行榜与评价依据' }]} jsonld={jsonld}>
+  <div class="hero">
+    <h1>机场加速器排行榜：编辑推荐顺序与评价依据</h1>
+    <CopyText k="rankingIntro" fallback="本页顺序为资料库给定的编辑推荐顺序。" />
+  </div>
+  <Panel title="编辑推荐顺序（非测评名次）">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th class="num">顺序</th><th>品牌</th><th class="num">最低月付</th><th class="num">最高月流量</th><th>测速研究</th><th>AARI 综合分</th></tr></thead>
+      <tbody>{brands.map((b) => <tr><td class="num">{b.editorialOrder}</td><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td class="num">{money(minMonthly(b))}</td><td class="num">{gbText(maxMonthlyTraffic(b))}</td><td>{reportsForBrand(b.slug).length ? `${reportsForBrand(b.slug).length} 份` : '—'}</td><td class="muted">证据不足，未计算</td></tr>)}</tbody>
+    </table></div>
+    <p style="font-size:14px">顺序来源：本站资料库（{BRAND_SOURCE.updated}）顶部的推荐排名表，属于编辑推荐 / 推广展示顺序。本站与上述品牌存在推广关系，详见<a href="/disclosure/">披露</a>。</p>
+  </Panel>
+  <Panel title="AARI 机场加速器综合研究指数（方法说明）" id="aari">
+    <p>AARI（Airport Accelerator Research Index）是本站自定义的研究方法，并非行业认证或搜索引擎官方评分。只有当某品牌在全部维度都具备足够证据时，才会计算综合分；缺少数据的维度不强制补齐，也不会根据希望的排名反向设定分数。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>研究维度</th><th class="num">权重</th><th>证据要求</th><th>当前证据状态</th></tr></thead>
+      <tbody>{AARI.map(([a, b, c, d]) => <tr><th scope="row">{a}</th><td class="num">{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody>
+    </table></div>
+    <p>由于"网络连接稳定性"与"节点速度与响应表现"两个合计 50% 权重的维度目前缺少长期、同条件证据，本站暂不对任何品牌发布综合分数。评分细则见<a href="/methodology/">评测方法</a>。</p>
+  </Panel>
+</BaseLayout>

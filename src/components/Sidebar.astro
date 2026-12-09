@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import { brands, reports, getBrand, minMonthly, money, BRAND_SOURCE } from '../lib/data';
+
+const articles = (await getCollection('articles')).sort((a, b) => b.data.updated.localeCompare(a.data.updated) || b.data.number - a.data.number).slice(0, 8);
+const knowledge = (await getCollection('knowledge')).sort((a, b) => a.data.category - b.data.category || a.data.order - b.data.order);
+---
+<aside class="sidebar" aria-label="侧边栏">
+  <section class="panel">
+    <div class="panel-h"><span class="ph">站内搜索</span></div>
+    <div class="panel-b">
+      <form class="searchform" action="/search/" method="get" role="search">
+        <label class="sr-only" for="q-side">搜索本站</label>
+        <input id="q-side" name="q" type="search" placeholder="如：IEPL、年付、灵动云" />
+        <button type="submit">搜索</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">关于机场加速器</span></div>
+    <div class="panel-b">
+      <p>机场加速器是以订阅制代理节点为核心的网络加速服务。本站从线路、节点、套餐价格、客户端兼容性与测速资料几个维度整理品牌信息，帮助读者理解不同服务的实际条件。</p>
+      <p><a href="/knowledge/airport-accelerator/">什么是机场加速器 »</a></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">热门知识分类</span></div>
+    <div class="panel-b">
+      <ul class="list-plain">
+        {knowledge.map((k) => <li><a href={k.data.permalink}>{k.data.title.split(/[：？]/)[0]}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">机场推荐索引</span></div>
+    <div class="panel-b">
+      <ul class="list-plain">
+        <li><a href="/recommend/">机场加速器推荐总览</a></li>
+        <li><a href="/ranking/">编辑推荐顺序与依据</a></li>
+        <li><a href="/budget/">便宜机场加速器</a></li>
+        <li><a href="/traffic/">大流量机场加速器</a></li>
+        <li><a href="/stability/">稳定性研究</a></li>
+        <li><a href="/compare/">品牌横向对比</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">品牌资料目录</span><a class="more" href="/brands/">全部 {brands.length} 家</a></div>
+    <div class="panel-b">
+      <ul class="list-plain">
+        {brands.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a> <small>月付 {money(minMonthly(b))} 起</small></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">网络测速研究</span></div>
+    <div class="panel-b">
+      <ul class="list-plain">
+        {reports.map((r) => <li><a href={`/speedtest/${r.slug}/`}>{getBrand(r.brand)?.name} · {r.timeWindow}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">最新原创文章</span><a class="more" href="/articles/">全部</a></div>
+    <div class="panel-b">
+      <ul class="list-plain">
+        {articles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">套餐价格查询</span></div>
+    <div class="panel-b">
+      <p>资料库共收录 {brands.reduce((a, b) => a + b.plans.length, 0)} 个套餐，可按品牌、预算、流量与计费周期筛选。</p>
+      <p><a class="btn small" href="/pricing/">打开套餐价格总表</a> <a class="btn small alt" href="/tools/">成本计算器</a></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">作者 · 啊南</span></div>
+    <div class="panel-b">
+      <p>本站编辑。负责整理机场品牌资料、套餐价格与测速记录，撰写网络加速知识与选购研究文章。</p>
+      <p><a href="/author/anan/">作者页面 »</a></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><span class="ph">编辑与资料核查说明</span></div>
+    <div class="panel-b">
+      <p>品牌资料来自资料库（更新于 {BRAND_SOURCE.updated}），价格原样呈现；测速数据逐项转录自站长提供的整理图。本站未独立核验线路类型，也未进行长期测试。</p>
+      <p><a href="/methodology/">评测方法</a> · <a href="/disclosure/">推广披露</a> · <a href="/corrections/">纠错</a></p>
+    </div>
+  </section>
+</aside>

@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import SpeedReport from '../../components/SpeedReport.astro';
+import { brands, reportsForBrand, minMonthly, maxMonthlyTraffic, nodeCountText, unknown, money, gbText, BRAND_SOURCE, CATEGORY_LABEL, type Brand } from '../../lib/data';
+import { abs } from '../../lib/site';
+
+export function getStaticPaths() {
+  return brands.map((b) => ({ params: { slug: b.slug }, props: { brand: b } }));
+}
+const { brand: b } = Astro.props as { brand: Brand };
+const n = b.notes;
+const reps = reportsForBrand(b.slug);
+const idx = brands.findIndex((x) => x.slug === b.slug);
+const prev = brands[idx - 1];
+const next = brands[idx + 1];
+const speedRaw = b.speedtestRaw.join('\n');
+const noSpeed = /待观察/.test(speedRaw) || !b.speedtestRaw.length;
+
+const title = `${b.name}机场加速器｜品牌介绍、套餐价格及网络研究`;
+const description = `${b.name}${b.englishName ? `（${b.englishName}）` : ''}机场加速器资料研究：周期套餐月付 ${money(minMonthly(b))} 起，最高 ${gbText(maxMonthlyTraffic(b))}/月，${nodeCountText(b)}节点，线路、客户端、退款条件与测速记录整理。`.slice(0, 150);
+const path = `/brands/${b.slug}/`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${b.name}机场加速器｜品牌介绍、套餐及网络研究`,
+    description,
+    inLanguage: 'zh-CN',
+    url: abs(path),
+    mainEntityOfPage: abs(path),
+    datePublished: '2026-12-08',
+    dateModified: BRAND_SOURCE.updated,
+    author: { '@type': 'Person', name: '啊南', url: abs('/author/anan/') },
+    publisher: { '@type': 'Organization', name: '机场加速器', url: abs('/') },
+    about: { '@type': 'Brand', name: b.name, ...(b.englishName ? { alternateName: b.englishName } : {}) },
+  },
+];
+const Section = 'section';
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ href: '/brands/', label: '品牌目录' }, { label: b.name }]} jsonld={jsonld} ogType="article" published="2026-12-08" updated={BRAND_SOURCE.updated}>
+  <article class="panel">
+    <div class="panel-b prose">
+      <h1>{b.name}机场加速器｜品牌介绍、套餐及网络研究</h1>
+      <p class="article-meta"><span>编辑：<a href="/author/anan/">啊南</a></span><span>资料核查日期：{BRAND_SOURCE.updated}</span><span>编辑推荐顺序：No.{b.editorialOrder}</span></p>
+      <p class="notice">本页为第三方资料研究，非{b.name}官方页面。数据来自本站品牌资料库，价格与条款以品牌结算页为准；本站未亲自长期使用该服务，测速部分仅解读已有记录。</p>
+
+      <nav class="toc" aria-label="本页目录">
+        <details open>
+          <summary>本页目录</summary>
+          <ol>
+            <li><a href="#positioning">品牌核心定位</a></li><li><a href="#services">提供哪些网络服务</a></li><li><a href="#pricing">套餐价格与流量条件</a></li>
+            <li><a href="#network">网络线路与节点资料</a></li><li><a href="#speedtest">真实网络测速研究</a></li><li><a href="#compat">客户端及设备兼容性</a></li>
+            <li><a href="#pros">主要优势与使用限制</a></li><li><a href="#audience">适合哪些消费者需求</a></li><li><a href="#after">售后及服务条件</a></li>
+            <li><a href="#conclusion">品牌研究总结</a></li><li><a href="#source">资料来源与更新时间</a></li>
+          </ol>
+        </details>
+      </nav>
+
+      <Section id="positioning">
+        <h2>品牌核心定位</h2>
+        {n ? <p><strong>{n.tagline}。</strong>{n.summary}</p> : <p>{b.positioning}</p>}
+        <div class="tbl-wrap narrow"><table><tbody>
+          <tr><th scope="row">中文名 / 英文名</th><td>{b.name}{b.englishName ? ` / ${b.englishName}` : ''}{b.alias ? `（别名：${b.alias}）` : ''}</td></tr>
+          <tr><th scope="row">成立时间（品牌说明）</th><td>{unknown(b.founded)}</td></tr>
+          <tr><th scope="row">资料库品牌定位</th><td>{unknown(b.positioning)}</td></tr>
+          <tr><th scope="row">官网</th><td>{b.officialSiteClaimed ? `${b.officialSiteClaimed}（资料库提供，本站未独立核验）` : '未核实（资料库仅提供推广注册链接）'}</td></tr>
+          {n && n.categories.length > 0 && <tr><th scope="row">本站分类</th><td>{n.categories.map((c) => <span class="badge">{CATEGORY_LABEL[c] ?? c}</span>)}</td></tr>}
+        </tbody></table></div>
+      </Section>
+
+      <Section id="services">
+        <h2>该机场加速器提供哪些网络服务</h2>
+        {n && <p>{n.sections.services}</p>}
+        <p>资料库列出的流媒体：{b.media.streaming.join('、') || '未列出'}；AI 工具：{b.media.ai.join('、') || '未列出'}{b.media.crossBorder ? `；跨境 / 社交：${b.media.crossBorder}` : ''}{b.media.ipType ? `；IP 说明：${b.media.ipType}` : ''}。以上为品牌说明，可用性不作持续保证，以实测为准。</p>
+        {b.media.checks.length > 0 && <ul>{b.media.checks.map((c) => <li>{c}</li>)}</ul>}
+      </Section>
+
+      <Section id="pricing">
+        <h2>套餐价格与流量条件</h2>
+        {n && <p>{n.sections.pricing}</p>}
+        <PlanTable brand={b} />
+        <h3>流量规则（资料库原文）</h3>
+        <ul>{b.trafficRules.map((t) => <li>{t}</li>)}</ul>
+        {b.coupon.code && <p style="font-size:14.5px">资料库记录的优惠码：<code>{b.coupon.code}</code>（{unknown(b.coupon.discount)}）{b.coupon.applies ? `；适用：${b.coupon.applies}` : ''}{b.coupon.excludes ? `；不适用：${b.coupon.excludes}` : ''}{b.coupon.limit ? `；限制：${b.coupon.limit}` : ''}。实付金额以结算页为准。</p>}
+      </Section>
+
+      <Section id="network">
+        <h2>网络线路与节点资料</h2>
+        {n && <p>{n.sections.network}</p>}
+        <div class="tbl-wrap narrow"><table><tbody>
+          <tr><th scope="row">节点地区</th><td>{unknown(b.network.regionsText)}</td></tr>
+          <tr><th scope="row">各地区节点数</th><td>{unknown(b.network.nodesPerRegionText)}</td></tr>
+          <tr><th scope="row">线路类型（品牌说明）</th><td style="white-space:pre-line">{unknown(b.network.lineType)}</td></tr>
+          <tr><th scope="row">协议</th><td>{unknown(b.network.protocol)}</td></tr>
+          <tr><th scope="row">倍率</th><td>{unknown(b.network.multiplier)}</td></tr>
+          {b.network.history && <tr><th scope="row">历史记录</th><td>{b.network.history}</td></tr>}
+        </tbody></table></div>
+        <p style="font-size:14px">线路类型（IEPL、IPLC、BGP 等）为品牌说明，本站无法独立核验，相关知识见<a href="/network/">线路知识</a>。</p>
+      </Section>
+
+      <Section id="speedtest">
+        <h2>真实网络测速研究</h2>
+        {n && <p>{n.sections.speedtest}</p>}
+        {reps.map((r) => (
+          <div>
+            <h3><a href={`/speedtest/${r.slug}/`}>{r.title}</a></h3>
+            <SpeedReport report={r} compact headingLevel={3} />
+            <p><a href={`/speedtest/${r.slug}/`}>阅读完整测速研究报告 »</a></p>
+          </div>
+        ))}
+        {!noSpeed && (
+          <details class="toc">
+            <summary>资料库中的全部测速 / 检测文字记录（原文引用）</summary>
+            <p class="muted" style="font-size:14px;margin:8px 0 0">以下为资料库原文，其中“适合人群”“使用建议”等表述来自资料提供方，不代表本站结论；本站只引用其中的测量数值。</p>
+            <pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;margin:8px 0 0">{speedRaw}</pre>
+          </details>
+        )}
+        {noSpeed && <p class="notice info">资料库对该品牌的测速状态为「待观察实测中」，本站暂无可引用的测速数据，不对其网络表现作判断。</p>}
+      </Section>
+
+      <Section id="compat">
+        <h2>客户端及设备兼容性</h2>
+        {n && <p>{n.sections.compat}</p>}
+        <div class="tbl-wrap narrow"><table><tbody>
+          <tr><th scope="row">设备数</th><td>{unknown(b.devices.deviceLimit)}</td></tr>
+          <tr><th scope="row">支持系统</th><td>{unknown(b.devices.platforms)}</td></tr>
+          <tr><th scope="row">使用方式</th><td>{unknown(b.devices.usage)}</td></tr>
+          <tr><th scope="row">第三方客户端</th><td>{unknown(b.devices.thirdParty)}</td></tr>
+          <tr><th scope="row">订阅链接获取</th><td>{unknown(b.devices.subscription)}</td></tr>
+          {b.devices.other && <tr><th scope="row">其他设备</th><td>{b.devices.other}</td></tr>}
+          <tr><th scope="row">下载渠道</th><td>{unknown(b.devices.downloadChannel)}</td></tr>
+        </tbody></table></div>
+      </Section>
+
+      <Section id="pros">
+        <h2>品牌主要优势与使用限制</h2>
+        {n ? (
+          <div class="cols-2">
+            <div><h3>资料显示的优势</h3><ul>{n.sections.strengths.map((x) => <li>{x}</li>)}</ul></div>
+            <div><h3 class="risk-text">已知限制 / 需核实</h3><ul>{n.sections.limitations.map((x) => <li>{x}</li>)}</ul></div>
+          </div>
+        ) : <p>{b.advantageClaim}</p>}
+      </Section>
+
+      <Section id="audience">
+        <h2>适合哪些消费者需求</h2>
+        {n && <p>{n.sections.audience}</p>}
+        {b.audienceClaim.length > 0 && <p style="font-size:14.5px">品牌资料列出的适合人群：{b.audienceClaim.join('、')}。</p>}
+      </Section>
+
+      <Section id="after">
+        <h2>售后及服务条件</h2>
+        {n && <p>{n.sections.afterSales}</p>}
+        <div class="tbl-wrap narrow"><table><tbody>
+          <tr><th scope="row">客服渠道</th><td>{unknown(b.service.channels)}</td></tr>
+          <tr><th scope="row">客服时间</th><td>{unknown(b.service.hours)}</td></tr>
+          <tr><th scope="row">退款</th><td>{unknown(b.service.refund)}</td></tr>
+          <tr><th scope="row">试用</th><td>{unknown(b.service.trial)}</td></tr>
+          <tr><th scope="row">付款方式</th><td>{unknown(b.service.payment)}</td></tr>
+          <tr><th scope="row">防骗提醒</th><td>{unknown(b.service.antiFraud)}{b.service.extra ? `；${b.service.extra}` : ''}</td></tr>
+        </tbody></table></div>
+        {b.purchaseSteps.length > 0 && (<><h3>资料库建议的购买流程</h3><ol>{b.purchaseSteps.map((s) => <li>{s}</li>)}</ol></>)}
+      </Section>
+
+      <Section id="conclusion">
+        <h2>品牌研究总结</h2>
+        {n ? <p>{n.sections.conclusion}</p> : <p>该品牌的编辑研究文字整理中，请先参考上方结构化资料。</p>}
+        {b.affiliateUrl && (
+          <p class="dir-links">
+            <a class="btn" href={b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">前往{b.name}注册入口<span class="sr-only">（推广链接，新窗口）</span></a>
+            <span class="spons">此为推广链接，本站可能获得佣金；不影响本页数据呈现。购买前请阅读<a href="/tools/#checklist">检查清单</a>。</span>
+          </p>
+        )}
+      </Section>
+
+      <Section id="source">
+        <h2>资料来源与更新时间</h2>
+        <ul>
+          <li>品牌资料：本站资料库（{BRAND_SOURCE.updated} 更新，原始文件第 {b.sourceLine} 行起），原值引用，未改动价格。</li>
+          <li>测速资料：{reps.length ? `${reps.length} 份站长提供的整理记录（详见测速报告页）` : '无整理图'}；资料库文字记录见上方原文。</li>
+          <li>研究文字：啊南根据上述资料撰写，最后更新 {BRAND_SOURCE.updated}。</li>
+          <li>发现错误？请通过<a href="/corrections/">资料纠错</a>页面反馈。</li>
+        </ul>
+        <p style="font-size:14px">使用跨境网络服务前，请了解并遵守所在地适用的法律法规及相关平台服务条款。</p>
+      </Section>
+
+      <p style="font-size:14px;border-top:1px solid var(--color-border);padding-top:8px">
+        {prev && <a href={`/brands/${prev.slug}/`}>« 上一个品牌：{prev.name}</a>}
+        {prev && next && ' ｜ '}
+        {next && <a href={`/brands/${next.slug}/`}>下一个品牌：{next.name} »</a>}
+        ｜ <a href="/compare/">品牌对比</a> ｜ <a href="/pricing/">价格总表</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>

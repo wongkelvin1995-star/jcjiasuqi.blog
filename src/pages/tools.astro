@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import Calculators from '../components/Calculators.astro';
+import CompareTool from '../components/CompareTool.astro';
+---
+<BaseLayout title="机场加速器选购工具｜套餐筛选、成本计算与购买前检查" description="机场加速器消费者决策工具：年付折月计算器、每 GB 流量成本计算器、长期订阅成本计算器、网络延迟数据解读工具、品牌比较器与购买前检查清单，全部基于真实资料运行。" path="/tools/" crumbs={[{ label: '选购工具' }]}>
+  <div class="hero">
+    <h1>机场加速器选购与成本计算工具</h1>
+    <CopyText k="toolsIntro" fallback="以下工具全部在浏览器本地运行，不收集输入数据。" />
+    <p style="font-size:14px;margin:0">工具目录：<a href="#calc-annual">年付折月</a> · <a href="#calc-pergb">每 GB 成本</a> · <a href="#calc-longterm">长期订阅成本</a> · <a href="#calc-latency">延迟解读</a> · <a href="#compare-tool">品牌比较器</a> · <a href="#checklist">购买前检查清单</a> · <a href="/pricing/">套餐筛选器</a></p>
+  </div>
+  <Panel title="成本计算器"><Calculators only={['annual', 'pergb', 'longterm']} /></Panel>
+  <Panel title="网络延迟数据解读"><Calculators only={['latency']} /></Panel>
+  <Panel title="品牌比较器" id="compare-tool"><CompareTool /></Panel>
+  <Panel title="购买前检查清单"><Calculators only={['checklist']} /></Panel>
+</BaseLayout>

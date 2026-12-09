@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Panel from '../../components/Panel.astro';
+import BrandDirItem from '../../components/BrandDirItem.astro';
+import CopyText from '../../components/CopyText.astro';
+import { brands, BRAND_SOURCE } from '../../lib/data';
+import { abs } from '../../lib/site';
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: '机场加速器品牌大全', url: abs('/brands/'), inLanguage: 'zh-CN',
+  mainEntity: { '@type': 'ItemList', numberOfItems: brands.length, itemListElement: brands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: abs(`/brands/${b.slug}/`) })) },
+}];
+---
+<BaseLayout title="机场加速器品牌大全｜机场品牌资料目录与套餐信息" description={`机场加速器品牌资料目录，收录 ${brands.length} 个机场品牌的线路、节点、套餐价格、客户端兼容性、退款条件与测速记录，按软件目录形式整理，资料更新于 ${BRAND_SOURCE.updated}。`} path="/brands/" crumbs={[{ label: '品牌目录' }]} jsonld={jsonld}>
+  <div class="hero">
+    <h1>机场加速器品牌大全：品牌资料目录</h1>
+    <CopyText k="brandsIntro" fallback="本目录按资料库给定的编辑推荐顺序列出全部机场品牌，每家附研究摘要、关键数据与已知限制。" />
+    <p class="notice" style="margin:0">共 {brands.length} 个品牌 · 资料更新 {BRAND_SOURCE.updated} · 序号为编辑推荐 / 推广展示顺序，非测评名次 · 注册入口为推广链接。</p>
+  </div>
+  <Panel title="品牌资料目录">
+    {brands.map((b) => <BrandDirItem brand={b} />)}
+  </Panel>
+</BaseLayout>

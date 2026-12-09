@@ -1,0 +1,67 @@
+---
+import { brands, minMonthly, minAnnualPerMonth, maxMonthlyTraffic, annualMini, nodeCountText, money, gbText, unknown, reportsForBrand, hasGroup } from '../lib/data';
+
+const fields: { key: string; label: string; get: (b: (typeof brands)[number]) => string }[] = [
+  { key: 'min', label: '周期套餐最低月付', get: (b) => money(minMonthly(b)) },
+  { key: 'ann', label: '年付折月最低（折算）', get: (b) => (minAnnualPerMonth(b) != null ? `${money(minAnnualPerMonth(b))}/月` : '未提供') },
+  { key: 'max', label: '最高月流量档', get: (b) => gbText(maxMonthlyTraffic(b)) },
+  { key: 'mini', label: '年付小包', get: (b) => annualMini(b).map((p) => `${p.name} ${p.trafficGB} GB/月 ${money(p.prices.annual)}/年`).join('；') || '无' },
+  { key: 'time', label: '不限时流量包', get: (b) => (hasGroup(b, 'unlimited-time') ? '有' : '无') },
+  { key: 'ded', label: '独享 / 定制线路', get: (b) => (hasGroup(b, 'dedicated') ? '有' : '无') },
+  { key: 'nodes', label: '节点数量', get: (b) => nodeCountText(b) },
+  { key: 'regions', label: '节点地区', get: (b) => b.network.regions.join('、') || '未知' },
+  { key: 'line', label: '线路类型（品牌说明）', get: (b) => unknown(b.network.lineType?.replace(/\n/g, '；')) },
+  { key: 'proto', label: '协议', get: (b) => unknown(b.network.protocol) },
+  { key: 'mult', label: '倍率', get: (b) => unknown(b.network.multiplier) },
+  { key: 'dev', label: '设备数', get: (b) => unknown(b.devices.deviceLimit) },
+  { key: 'os', label: '支持系统', get: (b) => unknown(b.devices.platforms) },
+  { key: 'sub', label: '第三方订阅获取', get: (b) => unknown(b.devices.subscription) },
+  { key: 'refund', label: '退款', get: (b) => unknown(b.service.refund) },
+  { key: 'pay', label: '付款方式', get: (b) => unknown(b.service.payment) },
+  { key: 'cs', label: '客服渠道', get: (b) => unknown(b.service.channels) },
+  { key: 'speed', label: '本站测速研究', get: (b) => (reportsForBrand(b.slug).length ? `${reportsForBrand(b.slug).length} 份` : '暂无') },
+];
+const matrix = Object.fromEntries(brands.map((b) => [b.slug, { name: b.name, v: fields.map((f) => f.get(b)) }]));
+const defaults = brands.slice(0, 3).map((b) => b.slug);
+---
+<div class="tool" data-compare>
+  <h3>机场加速器品牌比较器</h3>
+  <p style="font-size:14px">勾选 2–4 家品牌，即可横向比较价格、流量、线路、兼容性与售后条件。数据全部来自品牌资料库原值。</p>
+  <fieldset style="border:1px solid var(--color-border);padding:6px 10px;margin:0 0 10px">
+    <legend style="font-size:13.5px">选择品牌（已选 <b data-n>{defaults.length}</b> / 4）</legend>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px">
+      {brands.map((b) => <label><input type="checkbox" name="cmp" value={b.slug} checked={defaults.includes(b.slug)} /> {b.name}</label>)}
+    </div>
+  </fieldset>
+  <p class="result" data-msg aria-live="polite">正在比较：{defaults.map((s) => matrix[s].name).join('、')}</p>
+  <div class="tbl-wrap">
+    <table data-table>
+      <thead><tr><th>比较项目</th>{defaults.map((s) => <th>{matrix[s].name}</th>)}</tr></thead>
+      <tbody>{fields.map((f, i) => <tr><th scope="row">{f.label}</th>{defaults.map((s) => <td>{matrix[s].v[i]}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+  <script type="application/json" data-matrix set:html={JSON.stringify({ labels: fields.map((f) => f.label), matrix })} />
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
+    const data = JSON.parse(root.querySelector('[data-matrix]')!.textContent!);
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[name=cmp]'));
+    const table = root.querySelector('[data-table]')!;
+    const msg = root.querySelector('[data-msg]')!;
+    const n = root.querySelector('[data-n]')!;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const render = (changed?: HTMLInputElement) => {
+      let sel = boxes.filter((b) => b.checked).map((b) => b.value);
+      let over = false;
+      if (sel.length > 4 && changed) { changed.checked = false; sel = sel.filter((s) => s !== changed.value); over = true; }
+      n.textContent = String(sel.length);
+      if (over) msg.textContent = '最多同时比较 4 家品牌，已保留当前 4 家：' + sel.map((s) => data.matrix[s].name).join('、');
+      else if (sel.length < 2) { msg.textContent = '请至少选择 2 家品牌进行比较。'; }
+      else msg.textContent = '正在比较：' + sel.map((s) => data.matrix[s].name).join('、');
+      const head = '<thead><tr><th>比较项目</th>' + sel.map((s) => `<th>${esc(data.matrix[s].name)}</th>`).join('') + '</tr></thead>';
+      const body = '<tbody>' + data.labels.map((l: string, i: number) => `<tr><th scope="row">${esc(l)}</th>` + sel.map((s) => `<td>${esc(data.matrix[s].v[i])}</td>`).join('') + '</tr>').join('') + '</tbody>';
+      table.innerHTML = head + body;
+    };
+    boxes.forEach((b) => b.addEventListener('change', () => render(b)));
+  });
+</script>

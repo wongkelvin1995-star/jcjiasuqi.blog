@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Panel from '../../components/Panel.astro';
+import CopyText from '../../components/CopyText.astro';
+import { reports, getBrand, brands } from '../../lib/data';
+import { abs } from '../../lib/site';
+const notes = await getCollection('speedtests');
+const textOnly = brands.filter((b) => !reports.some((r) => r.brand === b.slug) && b.speedtestRaw.length && !/待观察/.test(b.speedtestRaw.join('')));
+const pending = brands.filter((b) => /待观察/.test(b.speedtestRaw.join('')));
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '机场加速器测速研究', url: abs('/speedtest/'), inLanguage: 'zh-CN',
+  mainEntity: { '@type': 'ItemList', itemListElement: reports.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/speedtest/${r.slug}/`), name: r.title })) } }];
+---
+<BaseLayout title="机场加速器测速研究｜节点延迟实测档案与网络表现分析" description="机场加速器测速研究中心：收录站长提供的机场节点延迟整理图及文字版数据，按测试时段、地区与响应率解读网络表现，并说明测试局限，不以单次截图推断长期稳定。" path="/speedtest/" crumbs={[{ label: '测速研究' }]} jsonld={jsonld}>
+  <div class="hero">
+    <h1>机场加速器测速研究：节点延迟实测档案</h1>
+    <CopyText k="speedtestIntro" fallback="本栏目将站长提供的测速图片转化为可检索的文字数据与原创研究解说。" />
+  </div>
+  <Panel title="测速报告档案">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>报告</th><th>测试日期</th><th>北京时间</th><th class="num">节点 / 响应</th><th class="num">响应率</th><th class="num">平均</th><th class="num">最低–最高</th></tr></thead>
+      <tbody>{reports.map((r) => <tr><td><a href={`/speedtest/${r.slug}/`}>{getBrand(r.brand)?.name}</a></td><td>{r.dateText.replace(/（.*）/, '')}</td><td>{r.timeWindow}</td><td class="num">{r.summary.total} / {r.summary.responded}</td><td class="num">{r.summary.responseRate}%</td><td class="num">{r.summary.avg} ms</td><td class="num">{r.summary.min}–{r.summary.max} ms</td></tr>)}</tbody>
+    </table></div>
+    <p class="notice" style="font-size:14px">各报告来自不同品牌、不同时段，测试地点与运营商未标注，不能据此给品牌排名。</p>
+  </Panel>
+  {reports.map((r) => {
+    const n = notes.find((x) => x.data.report === r.slug);
+    return (
+      <Panel title={r.title} more={{ href: `/speedtest/${r.slug}/`, label: '完整报告' }}>
+        <div style="display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px">
+          {r.image ? (
+            <a class="zoom" href={`/images/speedtests/${r.image.fullFile ?? r.image.file}`} data-caption={r.title}>
+              <img src={`/images/speedtests/${r.image.file}`} alt={r.image.alt} width={r.image.displayWidth} height={r.image.displayHeight} loading="lazy" decoding="async" style="border:1px solid var(--color-border)" />
+            </a>
+          ) : <div class="notice info" style="font-size:13px">无原图（资料库文字记录）</div>}
+          <div>
+            <p style="font-size:15px">{n?.data.excerpt}</p>
+            <p style="font-size:14px">{r.regions.map((g) => `${g.name} ${g.avg != null ? g.avg + ' ms' : '超时'}`).join(' · ')}</p>
+          </div>
+        </div>
+      </Panel>
+    );
+  })}
+  <Panel title="其他测速资料状态">
+    <p>以下品牌在资料库中带有文字测速 / 检测记录（多为品牌方使用 MiaoKo 在 9 Gbps 测试线路上的测速，读数反映带宽上限而非日常速度），可在品牌详情页查看原文：{textOnly.map((b, i) => <>{i > 0 && '、'}<a href={`/brands/${b.slug}/#speedtest`}>{b.name}</a></>)}。</p>
+    <p>资料库标注"待观察实测中"、暂无测速数据的品牌：{pending.map((b, i) => <>{i > 0 && '、'}<a href={`/brands/${b.slug}/`}>{b.name}</a></>)}。浪网的晚间实测图资料库注明"待补充"，暂未收录。</p>
+  </Panel>
+</BaseLayout>

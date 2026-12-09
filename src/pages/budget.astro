@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Panel from '../components/Panel.astro';
+import CopyText from '../components/CopyText.astro';
+import { brands, entryPlan, annualMini, money, unknown, perGB } from '../lib/data';
+const entries = brands.map((b) => ({ b, e: entryPlan(b) })).filter((x) => x.e).sort((x, y) => x.e!.prices.monthly! - y.e!.prices.monthly!);
+const minis = brands.flatMap((b) => annualMini(b).map((p) => ({ b, p }))).sort((x, y) => x.p.prices.annual! - y.p.prices.annual!);
+---
+<BaseLayout title="便宜机场加速器｜低价机场套餐与年付小包研究" description="便宜机场加速器研究：按入门月付价与年付小包价格整理资料库全部品牌的低价套餐，说明低价套餐常见的流量、线路档位、退款与设备限制，帮助读者判断便宜机场是否适合自己。" path="/budget/" crumbs={[{ href: '/pricing/', label: '价格对比' }, { label: '便宜机场加速器' }]}>
+  <div class="hero">
+    <h1>便宜机场加速器研究：低价套餐与限制条件</h1>
+    <CopyText k="budgetIntro" fallback="整理资料库中的低价机场加速器套餐。" />
+  </div>
+  <Panel title="各品牌入门周期套餐（按月付价从低到高）">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>品牌</th><th>入门套餐</th><th class="num">月流量</th><th class="num">月付</th><th class="num">每 GB</th><th>退款</th></tr></thead>
+      <tbody>{entries.map(({ b, e }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{e!.name}</td><td class="num">{e!.trafficGB} GB</td><td class="num">{money(e!.prices.monthly)}</td><td class="num">¥{perGB(e!.prices.monthly, e!.trafficGB)?.toFixed(3)}</td><td>{unknown(b.service.refund)}</td></tr>)}</tbody>
+    </table></div>
+    <p class="muted" style="font-size:13px">唯兔云另有标注"限时开放"的节假日套餐（100 GB/月，月付 ¥14.9），因非常规开放未列入上表。</p>
+  </Panel>
+  <Panel title="年付小包（按年付价从低到高）">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>品牌</th><th>小包</th><th class="num">每月流量</th><th class="num">年付</th><th class="num">折月</th><th>说明</th></tr></thead>
+      <tbody>{minis.map(({ b, p }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.trafficGB} GB</td><td class="num">{money(p.prices.annual)}</td><td class="num">{money(Math.round(p.prices.annual! / 12 * 100) / 100)}</td><td>{p.note ?? '—'}</td></tr>)}</tbody>
+    </table></div>
+    <p style="font-size:14px">年付小包需一次性付清全年费用，且多数不适用优惠码；部分小包的线路与周期套餐不同（品牌资料中有注明 IPLC 或 IEPL 的情况）。延伸阅读：<a href="/articles/cheap-accelerator-worth-it/">便宜机场加速器是否值得购买</a>。</p>
+  </Panel>
+</BaseLayout>

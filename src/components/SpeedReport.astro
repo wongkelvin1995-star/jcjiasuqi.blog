@@ -1,0 +1,95 @@
+---
+import type { Report } from '../lib/data';
+import { getBrand } from '../lib/data';
+interface Props { report: Report; compact?: boolean; headingLevel?: 2 | 3 }
+const { report: r, compact = false, headingLevel = 3 } = Astro.props;
+const brand = getBrand(r.brand);
+const H = headingLevel === 2 ? 'h2' : 'h3';
+const scale = 120;
+---
+{r.image && (
+  <figure class="figure">
+    <a class="zoom" href={`/images/speedtests/${r.image.fullFile ?? r.image.file}`} data-caption={`${brand?.name} · ${r.dateText} · ${r.timeWindow}`}>
+      <img
+        src={`/images/speedtests/${r.image.file}`}
+        alt={r.image.alt}
+        width={r.image.displayWidth ?? 900}
+        height={r.image.displayHeight ?? 1000}
+        loading={compact ? 'lazy' : 'eager'}
+        decoding="async"
+        style={compact ? 'max-height:520px;width:auto;margin:0 auto;display:block' : undefined}
+      />
+    </a>
+    <figcaption>
+      图：{brand?.name}节点延迟整理图（{r.imageSource}）。测试时间：{r.dateText}，北京时间 {r.timeWindow}（{r.period}）。点击图片查看原尺寸。下表为图中数据的文字版。
+    </figcaption>
+  </figure>
+)}
+{!r.image && <p class="notice info">本记录未随资料附带原图，以下数据转录自资料库文字记录。</p>}
+<H>测试条件</H>
+<div class="tbl-wrap narrow">
+  <table>
+    <tbody>
+      <tr><th scope="row">品牌</th><td><a href={`/brands/${r.brand}/`}>{brand?.name}</a></td><th scope="row">测试日期</th><td>{r.dateText}</td></tr>
+      <tr><th scope="row">测试时间</th><td>北京时间 {r.timeWindow}</td><th scope="row">时段属性</th><td>{r.period}</td></tr>
+      <tr><th scope="row">测试地点</th><td>{r.location}</td><th scope="row">网络运营商</th><td>{r.carrier ?? '未知'}</td></tr>
+      <tr><th scope="row">测试设备</th><td>{r.device ?? '未知'}</td><th scope="row">测试软件</th><td>{r.software ?? '未知'}</td></tr>
+      <tr><th scope="row">协议</th><td>{r.protocol ?? '未知'}</td><th scope="row">测量指标</th><td>{r.metric}</td></tr>
+      <tr><th scope="row">下载 / 上传</th><td>{r.download ?? '未知（图中未提供）'} / {r.upload ?? '未知'}</td><th scope="row">抖动 / 丢包</th><td>{r.jitter ?? '未知'} / {r.loss ?? '未知'}</td></tr>
+      <tr><th scope="row">样本</th><td>{r.samples}</td><th scope="row">图片来源</th><td>{r.imageSource}</td></tr>
+    </tbody>
+  </table>
+</div>
+<H>数据概况</H>
+<div class="stats" style="margin-bottom:12px">
+  <div><b>{r.summary.total}</b><span>统计节点</span></div>
+  <div><b>{r.summary.responded}</b><span>有读数节点</span></div>
+  <div><b>{r.summary.timeouts}</b><span>超时</span></div>
+  <div><b>{r.summary.responseRate}%</b><span>响应率</span></div>
+  <div><b>{r.summary.avg} ms</b><span>平均延迟</span></div>
+  <div><b>{r.summary.min}–{r.summary.max} ms</b><span>最低–最高</span></div>
+</div>
+<div class="tbl-wrap">
+  <table>
+    <caption class="sr-only">{brand?.name} 各地区节点延迟</caption>
+    <thead><tr><th>地区</th><th class="num">节点数</th><th class="num">响应数</th><th class="num">平均延迟</th><th class="num">最低</th><th class="num">最高</th><th>平均延迟对比（0–{scale} ms）</th></tr></thead>
+    <tbody>
+      {r.regions.map((g) => (
+        <tr>
+          <td>{g.name}</td>
+          <td class="num">{g.count}</td>
+          <td class="num">{g.responded}</td>
+          <td class="num">{g.avg != null ? `${g.avg} ms` : '超时'}</td>
+          <td class="num">{g.min != null ? `${g.min} ms` : '—'}</td>
+          <td class="num">{g.max != null ? `${g.max} ms` : '—'}</td>
+          <td>{g.avg != null ? <span class:list={['bar', { warn: g.avg > 90 }]} style={`width:${Math.min(100, (g.avg / scale) * 100)}%`} aria-hidden="true"></span> : <span class="risk-text">无有效读数</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<p style="font-size:14px">
+  {r.timeoutNodes.length > 0 && <span>超时节点：<span class="risk-text">{r.timeoutNodes.join('、')}</span>。</span>}
+  {r.abnormalNodes && r.abnormalNodes.length > 0 && <span>异常高延迟：{r.abnormalNodes.map(([n, v]) => `${n} ${v} ms`).join('、')}。</span>}
+  {r.aux && <span>辅助策略（不计入统计）：{Object.entries(r.aux).map(([k, v]) => `${k} ${v} ms`).join('｜')}。</span>}
+  统计口径：{r.statNote}
+</p>
+{!compact && r.lowNodes.length > 0 && <p style="font-size:14px">图中列出的低延迟节点：{r.lowNodes.map(([n, v]) => `${n} ${v} ms`).join('、')}。</p>}
+{!compact && r.highNodes.length > 0 && <p style="font-size:14px">图中列出的高延迟节点：{r.highNodes.map(([n, v]) => `${n} ${v} ms`).join('、')}。</p>}
+{!compact && r.nodes && (
+  <details class="toc">
+    <summary>展开：全部 {r.summary.total} 个节点逐项读数</summary>
+    <div class="tbl-wrap" style="margin-top:8px">
+      <table>
+        <thead><tr><th>地区</th><th>节点与延迟（ms）</th></tr></thead>
+        <tbody>{Object.entries(r.nodes).map(([reg, list]) => <tr><td>{reg}</td><td>{(list as [string, number][]).map(([n, v]) => `${n} ${v}`).join('，')}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+)}
+{!compact && (
+  <>
+    <H>测试局限</H>
+    <ul>{r.limitations.map((l) => <li>{l}</li>)}</ul>
+  </>
+)}

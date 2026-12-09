@@ -1,0 +1,7 @@
+---
+import { copy } from '../lib/copy';
+interface Props { k: string; fallback?: string }
+const { k, fallback } = Astro.props;
+const block = copy(k);
+---
+{block ? block.paragraphs.map((p) => <p>{p}</p>) : fallback ? <p>{fallback}</p> : null}
